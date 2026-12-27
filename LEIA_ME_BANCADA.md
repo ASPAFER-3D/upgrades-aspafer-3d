@@ -12,3 +12,4 @@ Nada aqui tem medição de bancada registrada. "Testado" quer dizer relato anota
 | TRUQUE_D_HO | Ainda não impresso nem testado |
 | CityFX-V2, PLACAS (adaptadoras e sinais) | Sem registro de teste nesta lista |
 | ServoPoint, placa antiga PIC 12F629 | Com erros conhecidos. Não fabricar |
+| TRUQUE_D_HO, versão antiga (Frateschi) | Com erros conhecidos, inclusive centro dos furos |
