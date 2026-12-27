@@ -5,6 +5,39 @@ I have been building DCC decoders since 1997, first in assembler and now moving 
 
 This repository is new and does not meet the popularity criteria yet. I am just starting to publish.
 
+## SINCE 1999
+
+ASPAFER is a self-funded microenterprise in Paulínia, Brazil, registered as a MEI. It is rooted in a
+model railway club and brand active since 1999, almost 30 years. We design and make our own model
+railway products in HO and N scales. Some of our projects are made for children, so that model
+railroading goes on after us.
+
+## WHAT WE MAKE
+
+- DCC electronic decoders: servo turnout control and lighting effects (in development and bench testing).
+- Signals.
+- 3D printed locomotive mechanics and locomotive models, including Brazilian prototypes.
+- Replacement gears for commercial locomotives.
+
+Our customers are model railway hobbyists and clubs, mainly in Brazil, who need affordable local
+products and spare parts. They are served today by Brazilian and imported model trains and by
+imported DCC decoders.
+
+We will use Fusion to design mechanical parts, gears and enclosures, integrate them with our PCBs,
+and prepare them for 3D printing.
+
+## MECHANICS FIRST
+
+Most projects start with the body shell. I start with the foundation: mechanics and chassis.
+
+- The roster I want to model has 38 locomotives. I estimate 10 to 12 already exist commercially.
+- The plan is 4 mechanisms with different spacing for each truck type (B, C and the others),
+  with standard wheels, to cover them.
+- Chassis held by screws and nuts, and new side details for each one.
+- Many commercial mechanisms still follow 1990s designs, and in my experience their gears crack.
+- We have already made about 15 to 20 replacement gears (estimate), sold at cost to whoever needs
+  to repair a locomotive.
+
 ## WHAT IS HERE
 
 - **CityFX:** DCC decoders for lighting and signals (ATtiny2313A and ATtiny4313), with boards.
@@ -43,6 +76,39 @@ Sou Alfonso Rosell, da ASPAFER, clube e marca de ferromodelismo de Paulínia, SP
 Faço decoders DCC desde 1997, primeiro em assembler e agora passando para C e C++.
 
 Este repositório é novo e ainda não atende aos critérios de popularidade. Estou começando a publicar.
+
+## DESDE 1999
+
+A ASPAFER é uma microempresa (MEI) de Paulínia, SP, que se sustenta com recursos próprios. Nasceu de
+um clube e marca de ferromodelismo ativo desde 1999, há quase 30 anos. Projetamos e fabricamos nossos
+próprios produtos nas escalas HO e N. Alguns projetos são voltados para as crianças, para o
+ferromodelismo continuar depois de nós.
+
+## O QUE FAZEMOS
+
+- Decoders DCC: controle de desvio com servo e efeitos de iluminação (em desenvolvimento e teste de bancada).
+- Sinais (semáforos).
+- Mecânicas de locomotiva e modelos impressos em 3D, incluindo protótipos brasileiros.
+- Engrenagens de reposição para locomotivas comerciais.
+
+Nossos clientes são ferromodelistas e clubes, principalmente no Brasil, que precisam de produtos e
+peças de reposição locais e acessíveis. Hoje eles são atendidos por trens nacionais e importados e por
+decoders DCC importados.
+
+Vamos usar o Fusion para projetar peças mecânicas, engrenagens e caixas, integrar com nossas placas e
+preparar para impressão 3D.
+
+## PRIMEIRO A MECÂNICA
+
+Muita gente começa pela carcaça. Eu começo pelo alicerce: a mecânica e o chassi.
+
+- São 38 locomotivas que quero fazer. Estimo que 10 a 12 já existem no mercado.
+- O plano são 4 mecânicas, com entre-eixos diferentes, para cada tipo de truque (B, C e os demais),
+  com rodas padronizadas, para atender todas.
+- Chassi preso com parafuso e porca, e acabamentos laterais novos para cada uma.
+- Muitas mecânicas comerciais ainda seguem desenhos dos anos 90 e, pela minha experiência, racham engrenagens.
+- Já fizemos umas 15 a 20 engrenagens de reposição (estimativa), vendidas a preço de custo para quem
+  precisa consertar a locomotiva.
 
 ## O QUE ESTÁ AQUI
 
