@@ -10,3 +10,6 @@ Nada aqui tem medição de bancada registrada. "Testado" quer dizer relato anota
 | CityFX-V2, APA102_SINAIS | Sem validação. Nunca ligar DCC direto em LED APA102 |
 | Virador 2007 (PIC16F84A) | Sem registro de teste. Não lê DCC no programa |
 | TRUQUE_D_HO | Ainda não impresso nem testado |
+| CityFX-V2, PLACAS (adaptadoras e sinais) | Sem registro de teste nesta lista |
+| ServoPoint, placa antiga PIC 12F629 | Com erros conhecidos. Não fabricar |
+| TRUQUE_D_HO, versão antiga (Frateschi) | Com erros conhecidos, inclusive centro dos furos |

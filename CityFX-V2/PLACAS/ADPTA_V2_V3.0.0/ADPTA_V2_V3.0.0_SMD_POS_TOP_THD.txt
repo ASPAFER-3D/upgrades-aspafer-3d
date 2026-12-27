@@ -1,0 +1,54 @@
+### Module positions - created on 2026-03-04 19:12
+### Printed by pcb_positions plugin
+## Unit = mm, Angle = deg.
+## Pcb Height 59.600mm, Pcb Width 73.960mm [based on Edge bounding box]
+## Side : top
+## Board Aux Origin: 0.000mm ,0.000mm
+# Ref         Val                 Package                       PosX       PosY       Pin1_PosX  Pin1_PosY    Rot     Side      Type
+C3            100nF               CAP_ELE_100NF                 84.7700    -172.3900  84.7700    -172.3900     0.0    top       THD
+R19           10K                 R10K_AXIAL                    58.5100    -178.1600  58.5100    -178.1600     0.0    top       THD
+C7            100nF               CAP_ELE_100NF                 84.7700    -177.9400  84.7700    -177.9400     0.0    top       THD
+R5            47ohm               R47ohm_AXIAL                  43.6300    -187.6100  43.6300    -187.6100     0.0    top       THD
+R9            47ohm               R47ohm_AXIAL                  48.5900    -181.3100  48.5900    -181.3100     0.0    top       THD
+C16           100nF_Ceramic       CAP_CER_100NF                 76.2100    -185.8700  76.2100    -185.8700     0.0    top       THD
+R17           10K                 R10K_AXIAL                    53.5500    -187.6100  53.5500    -187.6100     0.0    top       THD
+C2            100nF               CAP_ELE_100NF                 84.7700    -166.8400  84.7700    -166.8400     0.0    top       THD
+R14           47ohm               R47ohm_AXIAL                  53.5500    -181.3100  53.5500    -181.3100     0.0    top       THD
+R13           47ohm               R47ohm_AXIAL                  53.5500    -178.1600  53.5500    -178.1600     0.0    top       THD
+C15           100nF_Ceramic       CAP_CER_100NF                 76.2100    -181.8200  76.2100    -181.8200     0.0    top       THD
+PB2           ~                   PIN4_GEN                      61.8500    -137.1100  0.0000     0.0000        0.0    top       THD
+PB4           ~                   PIN4_GEN                      71.5700    -137.1100  0.0000     0.0000        0.0    top       THD
+PB6           ~                   PIN4_GEN                      81.2900    -137.1100  0.0000     0.0000        0.0    top       THD
+C11           100nF_Ceramic       CAP_CER_100NF                 76.2100    -165.6200  76.2100    -165.6200     0.0    top       THD
+PD1           PINHD_1x2_Male      PIN2_GEN                      44.3500    -154.2400  44.3500    -154.2400     0.0    top       THD
+C10           100nF               CAP_ELE_100NF                 90.3200    -172.3900  90.3200    -172.3900     0.0    top       THD
+R7            47ohm               R47ohm_AXIAL                  48.5900    -178.1600  48.5900    -178.1600     0.0    top       THD
+PD6           PINHD_1x2_Male      PIN2_GEN                      67.3000    -154.2400  67.3000    -154.2400     0.0    top       THD
+R12           47ohm               R47ohm_AXIAL                  53.5500    -175.0100  53.5500    -175.0100     0.0    top       THD
+R11           47ohm               R47ohm_AXIAL                  48.5900    -187.6100  48.5900    -187.6100     0.0    top       THD
+PB5           ~                   PIN4_GEN                      76.4300    -137.1100  0.0000     0.0000        0.0    top       THD
+R15           47ohm               R47ohm_AXIAL                  53.5500    -184.4600  53.5500    -184.4600     0.0    top       THD
+R18           10K                 R10K_AXIAL                    58.5100    -175.0100  58.5100    -175.0100     0.0    top       THD
+C1            100nF               CAP_ELE_100NF                 84.7700    -161.2900  84.7700    -161.2900     0.0    top       THD
+PD4           PINHD_1x2_Male      PIN2_GEN                      58.1200    -154.2400  58.1200    -154.2400     0.0    top       THD
+C14           100nF_Ceramic       CAP_CER_100NF                 76.2100    -177.7700  76.2100    -177.7700     0.0    top       THD
+R21           10K                 R10K_AXIAL                    58.5100    -184.4600  58.5100    -184.4600     0.0    top       THD
+R22           10K                 R10K_AXIAL                    58.5100    -187.6100  58.5100    -187.6100     0.0    top       THD
+PB7           ~                   PIN4_GEN                      86.1500    -137.1100  0.0000     0.0000        0.0    top       THD
+C9            100nF               CAP_ELE_100NF                 90.3200    -166.8400  90.3200    -166.8400     0.0    top       THD
+C13           100nF_Ceramic       CAP_CER_100NF                 76.2100    -173.7200  76.2100    -173.7200     0.0    top       THD
+PD5           PINHD_1x2_Male      PIN2_GEN                      62.7100    -154.2400  62.7100    -154.2400     0.0    top       THD
+R1            47ohm               R47ohm_AXIAL                  43.6300    -175.0100  43.6300    -175.0100     0.0    top       THD
+C8            100nF               CAP_ELE_100NF                 90.3200    -161.2900  90.3200    -161.2900     0.0    top       THD
+PB1           ~                   PIN4_GEN                      56.9900    -137.1100  0.0000     0.0000        0.0    top       THD
+PD2           PINHD_1x2_Male      PIN2_GEN                      48.9400    -154.2400  48.9400    -154.2400     0.0    top       THD
+PB3           ~                   PIN4_GEN                      66.7100    -137.1100  0.0000     0.0000        0.0    top       THD
+C12           100nF_Ceramic       CAP_CER_100NF                 76.2100    -169.6700  76.2100    -169.6700     0.0    top       THD
+R3            47ohm               R47ohm_AXIAL                  43.6300    -181.3100  43.6300    -181.3100     0.0    top       THD
+PD3           PINHD_1x2_Male      PIN2_GEN                      53.5300    -154.2400  53.5300    -154.2400     0.0    top       THD
+R4            47ohm               R47ohm_AXIAL                  43.6300    -184.4600  43.6300    -184.4600     0.0    top       THD
+R20           10K                 R10K_AXIAL                    58.5100    -181.3100  58.5100    -181.3100     0.0    top       THD
+R6            47ohm               R47ohm_AXIAL                  48.5900    -175.0100  48.5900    -175.0100     0.0    top       THD
+R10           47ohm               R47ohm_AXIAL                  48.5900    -184.4600  48.5900    -184.4600     0.0    top       THD
+R2            47ohm               R47ohm_AXIAL                  43.6300    -178.1600  43.6300    -178.1600     0.0    top       THD
+## End

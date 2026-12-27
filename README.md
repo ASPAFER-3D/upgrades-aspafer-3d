@@ -1,5 +1,7 @@
 # ASPAFER-3D — Projetos Claude
 
+**About this project / Sobre o projeto:** [SOBRE_O_PROJETO.md](./SOBRE_O_PROJETO.md)
+
 Repositório central de backup e desenvolvimento dos projetos criados com auxílio do **Claude (Anthropic)** para a ASPAFER-3D.
 
 ## Projetos
