@@ -1,0 +1,12 @@
+﻿Designator,Quantity,Value,Footprint,Package,MPN,DNP,Mount_Type,Description,MF,MAXIMUM_PACKAGE_HEIGHT,Price,Check_prices,STANDARD,PARTREV,SnapEDA_Link,MP,Purchase-URL,Description_1,Availability,MANUFACTURER,OC_FARNELL,SUPPLIER,OC_NEWARK
+"C1, C2, C3, C4, C5, C6",6,CER_100NF,ADPTA_C_DISC,,,,tht,"Unpolarized capacitor, small symbol",,,,,,,,,,,,,,,
+C7,1,ELE_100NF,ADPTA_CP_RADIAL_5MM,,,,tht,"Polarized capacitor, small symbol",,,,,,,,,,,,,,,
+PB0,1,ADAPTA_CONN_2X02,ADPTA_CONN_2X02,,,,tht,"Generic connector, double row, 02x02, counter clockwise pin numbering scheme (similar to DIP package numbering), script generated (kicad-library-utils/schlib/autogen/connector/)",,,,,,,,,,,,,,,
+"PB1, PB2, PB3, PB4, PB5, PB6",6,Conn_02x03_Counter_Clockwise,ADPTA_CONN_2X03,,,,tht,"Generic connectable mounting pin connector, double row, 02x03, top/bottom pin numbering scheme (row 1: 1...pins_per_row, row2: pins_per_row+1 ... num_pins), script generated (kicad-library-utils/schlib/autogen/connector/)",,,,,,,,,,,,,,,
+"R0, R1, R10, R2, R3, R4, R5, R6, R7, R8, R9",11,47ohm,ADPTA_R_AXIAL_VERT,,,,tht,"Resistor, small symbol",,,,,,,,,,,,,,,
+"R11, R13, R14, R15, R16",5,R_Small,ADPTA_R_AXIAL_VERT,,,,tht,"Resistor, small symbol",,,,,,,,,,,,,,,
+R12,1,10K,ADPTA_R_AXIAL_VERT,,,,tht,"Resistor, small symbol",,,,,,,,,,,,,,,
+U2,1,SN74AHCT125N,SN74HCT125N,PDIP-14 Texas Instruments,,,tht,,Texas Instruments,5.08mm,None,https://www.snapeda.com/parts/SN74AHCT125N/Texas+Instruments/view-part/?ref=eda,Manufacturer Recommendations,Q,https://www.snapeda.com/parts/SN74AHCT125N/Texas+Instruments/view-part/?ref=snap,SN74AHCT125N,https://www.snapeda.com/api/url_track_click_mouser/?unipart_id=342493&manufacturer=Texas Instruments&part_name=SN74AHCT125N&search_term=None,"4-ch, 4.5-V to 5.5-V buffers with TTL-compatible CMOS inputs and 3-state outputs",In Stock,Texas Instruments,,,
+U3,1,SN74HCT244N,74AHCT244N,20-DIP,SN74HCT244N,,tht,,Texas Instruments,,None,https://www.snapeda.com/parts/SN74HCT244N/Texas+Instruments/view-part/?ref=eda,,,https://www.snapeda.com/parts/SN74HCT244N/Texas+Instruments/view-part/?ref=snap,SN74HCT244N,https://www.snapeda.com/api/url_track_click_mouser/?unipart_id=286441&manufacturer=Texas Instruments&part_name=SN74HCT244N&search_term=None,Eight-channel 4.5-V to 5.5-V buffers with TTL-compatible CMOS inputs and tri-state outputs,In Stock,,1470754,Texas Instruments,60K6808
+V1,1,V2_ATTINY,ADPTA_CONN_1X13,,,,tht,,,,,,,,,,,,,,,,
+V2,1,PINHD_1x6_Male,ADPTA_CONN_1X06,,,,tht,Pin Header male with pin space 2.54mm. Pin Count -6,,,,,,,,,,,,,,,

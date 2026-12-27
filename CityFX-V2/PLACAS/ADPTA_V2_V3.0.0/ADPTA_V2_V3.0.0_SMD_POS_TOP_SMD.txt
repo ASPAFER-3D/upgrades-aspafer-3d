@@ -1,0 +1,10 @@
+### Module positions - created on 2026-03-04 19:12
+### Printed by pcb_positions plugin
+## Unit = mm, Angle = deg.
+## Pcb Height 59.600mm, Pcb Width 73.960mm [based on Edge bounding box]
+## Side : top
+## Board Aux Origin: 0.000mm ,0.000mm
+# Ref         Val                 Package                       PosX       PosY       Pin1_PosX  Pin1_PosY    Rot     Side      Type
+U1            74AHCT244           SN74AHCT244D                  33.8700    -156.8850  29.1000    -151.1700     0.0    top       SMD
+U2            74AHCT244           SN74AHCT244D                  33.9400    -177.7150  38.7100    -183.4300    18.0    top       SMD
+## End
