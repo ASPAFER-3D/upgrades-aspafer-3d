@@ -4,13 +4,15 @@ Primeira versão do projeto CityFX — desenvolvido com Claude para ASPAFER-3D.
 
 ## Descrição
 
-CityFX V1 é a versão inicial do sistema, focada na base de funcionalidades principais.
+Decoder DCC de efeitos de iluminação com ATtiny2313A. Código em `src/`, documentos em `docs/`.
+Estado de teste: [LEIA_ME_BANCADA.md](../LEIA_ME_BANCADA.md).
 
 ## Estrutura
 
 ```
 CityFX-V1/
 ├── README.md
+├── docs/         # Manuais e análises
 └── src/          # Código-fonte
 ```
 

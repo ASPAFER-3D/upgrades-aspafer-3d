@@ -1,0 +1,319 @@
+################################################################################
+#                           CITYFX - DOCUMENTAÇÃO FINAL                        #
+#                    Decoder DCC para Efeitos de Iluminação                    #
+#                          ATtiny2313A @ 8MHz                                  #
+#                            Versão 1.0 FINAL                                  #
+################################################################################
+
+AUTOR: Alfonso (35 anos de experiência DCC)
+DATA: Janeiro 2026
+HARDWARE: ATtiny2313A, DB107, ULN2803
+COMPATIBILIDADE: MRC Prodigy, NCE, DCC-EX, e outros sistemas NMRA
+
+================================================================================
+                              VISÃO GERAL
+================================================================================
+
+O CityFX é uma família de 3 firmwares especializados para controle de efeitos
+de iluminação em maquetes de ferromodelismo via DCC (Digital Command Control).
+
+Todos os firmwares compartilham:
+- Mesmo hardware (ATtiny2313A + ponte retificadora + ULN2803)
+- Mesmo decoder DCC (NMRA S-9.2.1 compliant)
+- 8 saídas (PB0-PB7)
+- LED de status (PD1)
+- Entrada DCC (PD2/INT0)
+- Persistência de estado na EEPROM
+- Watchdog de 4 segundos
+
+================================================================================
+                           MODELO A - UNITÁRIO
+================================================================================
+
+ARQUIVO: CITYFX_A.c
+USO: Controle individual de 8 saídas via 8 endereços DCC consecutivos
+
+FUNCIONAMENTO:
+- Endereço base (ex: 1) controla ACC1-ACC8 → PB0-PB7
+- Cada saída responde a F1 (liga) e F2 (desliga)
+- Estado salvo na EEPROM (sobrevive a power-off)
+
+MODOS DISPONÍVEIS POR SAÍDA:
+┌────────┬─────────────────────────────────────────────────────────┐
+│ MODO   │ DESCRIÇÃO                                               │
+├────────┼─────────────────────────────────────────────────────────┤
+│ 0      │ ON-OFF: F1 liga, F2 desliga (mantém estado)            │
+│ 1      │ PULSE: F1 liga temporário, desliga após tempo          │
+│ 2      │ BLINK: F1 inicia pisca-pisca, F2 para                  │
+└────────┴─────────────────────────────────────────────────────────┘
+
+CONFIGURAÇÃO NO CÓDIGO:
+┌──────────────────────┬──────────────────────────────────────────┐
+│ DEFINE               │ DESCRIÇÃO                                │
+├──────────────────────┼──────────────────────────────────────────┤
+│ DEFAULT_ADDR_LOW     │ Byte baixo do endereço (1-255)          │
+│ DEFAULT_ADDR_HIGH    │ Byte alto do endereço (0-7)             │
+│ DEFAULT_PULSE_TIME   │ Duração do pulso (x20ms)                │
+│ DEFAULT_BLINK_TIME   │ Período do blink (x20ms)                │
+│ DEFAULT_MODE_PBx     │ Modo de cada saída (0-2)                │
+└──────────────────────┴──────────────────────────────────────────┘
+
+APLICAÇÕES TÍPICAS:
+- Semáforos (BLINK)
+- Cancelas de passagem de nível (PULSE)
+- Iluminação de plataformas (ON-OFF)
+- Sinalização ferroviária
+
+BOOT: 1 piscada longa + 1 curta
+
+================================================================================
+                       MODELO B - INTERNO (EFEITOS)
+================================================================================
+
+ARQUIVO: CITYFX_B.c
+USO: Efeitos de iluminação interna (casas, prédios, comércios)
+
+FUNCIONAMENTO:
+- Um único endereço ACC controla todas as 8 saídas juntas
+- F1 liga todas com efeitos, F2 desliga todas
+- Cada saída pode ter efeito diferente
+
+EFEITOS DISPONÍVEIS:
+┌────────┬─────────────────────────────────────────────────────────┐
+│ EFEITO │ DESCRIÇÃO                                               │
+├────────┼─────────────────────────────────────────────────────────┤
+│ 0      │ FLUOR: Lâmpada fluorescente                            │
+│        │   - 3 piscadas rápidas no início (ignição)             │
+│        │   - Flicker esporádico ocasional (~3%)                 │
+│        │   - Muito realista para escritórios/lojas              │
+├────────┼─────────────────────────────────────────────────────────┤
+│ 1      │ RANDOM: Ocupação aleatória de prédios                  │
+│        │   - Liga/desliga em intervalos aleatórios              │
+│        │   - Simula janelas de apartamentos                     │
+│        │   - Perfeito para edifícios residenciais               │
+├────────┼─────────────────────────────────────────────────────────┤
+│ 2      │ TV: Televisão ligada                                   │
+│        │   - Flicker rápido e irregular                         │
+│        │   - Variação de intensidade constante                  │
+│        │   - Ideal para salas de estar                          │
+└────────┴─────────────────────────────────────────────────────────┘
+
+CONFIGURAÇÃO NO CÓDIGO:
+┌──────────────────────┬──────────────────────────────────────────┐
+│ DEFINE               │ DESCRIÇÃO                                │
+├──────────────────────┼──────────────────────────────────────────┤
+│ DEFAULT_ADDR_LOW     │ Byte baixo do endereço (1-255)          │
+│ DEFAULT_ADDR_HIGH    │ Byte alto do endereço (0-7)             │
+│ DEFAULT_SPEED        │ Velocidade dos efeitos (x20ms)          │
+│ DEFAULT_FLICKER      │ Intensidade do flicker (0-255)          │
+│ DEFAULT_EFFECT_PBx   │ Efeito de cada saída (0-2)              │
+└──────────────────────┴──────────────────────────────────────────┘
+
+APLICAÇÕES TÍPICAS:
+- Iluminação de prédios residenciais
+- Lojas e comércios
+- Escritórios
+- Residências com TV
+
+BOOT: 2 piscadas iguais
+
+================================================================================
+                        MODELO C - RUA (EXTERNOS)
+================================================================================
+
+ARQUIVO: CITYFX_C.c
+USO: Efeitos de iluminação pública e externa
+
+FUNCIONAMENTO:
+- Um único endereço ACC controla todas as 8 saídas juntas
+- F1 liga todas com efeitos, F2 desliga todas
+- Cada saída pode ter efeito diferente
+
+EFEITOS DISPONÍVEIS:
+┌────────┬─────────────────────────────────────────────────────────┐
+│ EFEITO │ DESCRIÇÃO                                               │
+├────────┼─────────────────────────────────────────────────────────┤
+│ 0      │ SODIO: Lâmpada de vapor de sódio                       │
+│        │   - Acende gradualmente em rampa (4 níveis)            │
+│        │   - Simula aquecimento do gás                          │
+│        │   - Estabiliza em brilho máximo                        │
+│        │   - Tempo de rampa configurável                        │
+├────────┼─────────────────────────────────────────────────────────┤
+│ 1      │ SOLDA: Arco de solda                                   │
+│        │   - Períodos de flicker intenso                        │
+│        │   - Intercalados com pausas                            │
+│        │   - Muito realista para oficinas                       │
+│        │   - Taxa de soldagem configurável                      │
+└────────┴─────────────────────────────────────────────────────────┘
+
+CONFIGURAÇÃO NO CÓDIGO:
+┌──────────────────────┬──────────────────────────────────────────┐
+│ DEFINE               │ DESCRIÇÃO                                │
+├──────────────────────┼──────────────────────────────────────────┤
+│ DEFAULT_ADDR_LOW     │ Byte baixo do endereço (1-255)          │
+│ DEFAULT_ADDR_HIGH    │ Byte alto do endereço (0-7)             │
+│ DEFAULT_RAMP_TIME    │ Tempo rampa sódio (x20ms por nível)     │
+│ DEFAULT_WELD_RATE    │ Taxa de solda (0=raro, 255=frequente)   │
+│ DEFAULT_EFFECT_PBx   │ Efeito de cada saída (0-1)              │
+└──────────────────────┴──────────────────────────────────────────┘
+
+APLICAÇÕES TÍPICAS:
+- Postes de iluminação pública
+- Pátios de manobra
+- Oficinas mecânicas
+- Áreas industriais
+
+BOOT: 3 piscadas curtas
+
+================================================================================
+                        PROBLEMAS CORRIGIDOS NO MODELO C
+================================================================================
+
+O código original do Cursor tinha os seguintes problemas:
+
+1. EFEITO SÓDIO NÃO ACENDIA:
+   - O PWM começava em 0 e incrementava muito lentamente
+   - Com PWM 0, a saída ficava completamente apagada
+   - CORREÇÃO: Agora começa com PWM=1 (fraco mas visível)
+
+2. EFEITO SOLDA NÃO FUNCIONAVA:
+   - O threshold de 50 fazia a solda raramente ativar
+   - Lógica confusa de quando fazer flicker
+   - CORREÇÃO: Nova máquina de estados com fases claras
+     (pausa → sequência de solda → pausa)
+
+3. PARÂMETROS CONFUSOS:
+   - cfg_speed e cfg_flicker não faziam sentido para sódio/solda
+   - CORREÇÃO: Renomeado para cfg_ramp e cfg_weld com funções claras
+
+================================================================================
+                           MAPA DE CVs (EEPROM)
+================================================================================
+
+┌─────────┬───────────┬────────────────────────────────────────────┐
+│ OFFSET  │ CV        │ DESCRIÇÃO                                  │
+├─────────┼───────────┼────────────────────────────────────────────┤
+│ 0       │ CV1       │ Endereço LOW (1-255)                       │
+│ 1       │ CV9       │ Endereço HIGH (0-7)                        │
+│ 10      │ CV10      │ Tempo (pulse/blink/ramp) - modelo A/C      │
+│ 11      │ CV11      │ Blink time (A) / Flicker (B) / Weld (C)    │
+│ 18-25   │ CV18-25   │ Efeito/Modo por saída                      │
+│ 38-45   │ CV38-45   │ Modo por saída (apenas modelo A)           │
+│ 46      │ CV46      │ Estado persistente das saídas              │
+└─────────┴───────────┴────────────────────────────────────────────┘
+
+NOTA: Bytes 0-1 da EEPROM são evitados (bug do ATtiny2313A)
+      Assinatura em bytes 2-3: 'CA', 'CB' ou 'CC'
+
+================================================================================
+                         COMPILAÇÃO E GRAVAÇÃO
+================================================================================
+
+COMPILAÇÃO (Microchip Studio):
+1. Criar projeto AVR GCC para ATtiny2313A
+2. Configurar F_CPU = 8000000UL
+3. Otimização: -Os (tamanho)
+4. Compilar cada arquivo separadamente
+
+FUSES (TL866II+):
+┌────────────┬───────────┬─────────────────────────────────────────┐
+│ FUSE       │ VALOR     │ DESCRIÇÃO                               │
+├────────────┼───────────┼─────────────────────────────────────────┤
+│ LOW        │ 0xE4      │ 8MHz interno, sem divisor               │
+│ HIGH       │ 0xDF      │ SPIEN, sem BOD, sem WDT sempre ligado   │
+│ EXTENDED   │ 0xFF      │ Self-programming desabilitado           │
+└────────────┴───────────┴─────────────────────────────────────────┘
+
+PROCEDIMENTO DE GRAVAÇÃO:
+1. Modificar os #defines no início do código conforme necessário
+2. Compilar para gerar o .hex
+3. Gravar com TL866II+ (modo ATtiny2313A)
+4. Configurar fuses conforme tabela acima
+5. Testar com LED de boot (1 piscada=A, 2=B, 3=C)
+
+================================================================================
+                          HARDWARE RECOMENDADO
+================================================================================
+
+ESQUEMA BÁSICO:
+```
+        ┌─────────────────────────────────────────┐
+        │              ATtiny2313A                │
+        │                                         │
+  DCC ──┤ PD2 (INT0)              PB0-PB7 ├──────┤ ULN2803 ├── LEDs
+        │                                         │
+        │ PD1 ─────────────────────── LED Status  │
+        │                                         │
+  VCC ──┤ VCC                            GND ├─── GND
+        └─────────────────────────────────────────┘
+
+ENTRADA DCC:
+  Trilho ──┬── DB107 (ponte) ──┬── 7805 ── VCC (5V)
+           │                   │
+           └── Divisor 10K/10K ── PD2
+```
+
+NOTAS DE HARDWARE:
+- DB107 retifica o sinal DCC para alimentação
+- Divisor resistivo reduz ~15V DCC para ~5V lógico
+- ULN2803 amplifica saídas para LEDs (até 500mA por canal)
+- Capacitor 100µF após 7805 para estabilidade
+
+================================================================================
+                           TESTES E VALIDAÇÃO
+================================================================================
+
+TESTE DE BOOT:
+1. Ligar energia
+2. Observar LED de status:
+   - 1 longa + 1 curta = Modelo A
+   - 2 iguais = Modelo B
+   - 3 curtas = Modelo C
+
+TESTE DCC:
+1. Enviar comando ACC para endereço configurado
+2. LED deve piscar ao receber pacote válido
+3. Saídas devem responder conforme modelo
+
+TESTE DE EFEITOS (Modelos B e C):
+1. Enviar F1 para ligar
+2. Observar cada saída executando seu efeito
+3. Enviar F2 para desligar
+4. Todas as saídas devem apagar
+
+TESTE DE PERSISTÊNCIA:
+1. Ligar saídas
+2. Desligar energia
+3. Religar energia
+4. Saídas devem restaurar estado anterior
+
+================================================================================
+                              HISTÓRICO
+================================================================================
+
+Janeiro 2026:
+- Versão 1.0 FINAL
+- Três modelos especializados (A, B, C)
+- Correção do efeito SÓDIO (não acendia)
+- Correção do efeito SOLDA (não funcionava)
+- Documentação completa
+- Testado com MRC Prodigy, NCE, DCC-EX
+
+Dezembro 2025:
+- Desenvolvimento inicial com Cursor
+- Baseado em V4.5_A_BASE e V4.5_B_BASE testados
+- Descoberta do threshold de 150µs para timing DCC
+
+================================================================================
+                            LICENÇA E CRÉDITOS
+================================================================================
+
+Projeto desenvolvido por Alfonso
+Assistência técnica: Claude (Anthropic) e Cursor
+Hardware baseado em designs próprios (2005-2026)
+Compatível com NMRA S-9.2.1
+
+Este código é fornecido como está, para uso em ferromodelismo.
+Sinta-se livre para modificar conforme suas necessidades.
+
+================================================================================

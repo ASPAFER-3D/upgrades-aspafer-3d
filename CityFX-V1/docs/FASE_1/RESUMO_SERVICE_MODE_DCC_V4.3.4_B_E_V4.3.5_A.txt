@@ -1,0 +1,103 @@
+RESUMO: SERVICE MODE DCC para Accessory Decoders
+1. O QUE É SERVICE MODE
+Service Mode é a programação feita na Programming Track (trilho isolado). Diferente do Main Track:
+
+Não usa endereço do decoder - todos os decoders no trilho respondem
+Permite LER e ESCREVER CVs (Main Track só escreve)
+Corrente limitada a 250mA (segurança)
+Preamble longo: 20+ bits (normal é 12-14)
+
+2. COMO O DECODER ENTRA EM SERVICE MODE
+Sequência obrigatória:
+
+Central envia 3+ Reset Packets (endereço 0, dados 0)
+Decoder reconhece e entra em Service Mode
+Central envia 5+ pacotes de comando (Write ou Verify)
+Decoder executa e dá ACK (pulso de corrente 60mA por 6ms)
+
+3. FORMATO DO PACOTE - DIRECT MODE (o mais usado hoje)
+[Preamble 20+ bits] 0 [0111CCAA] 0 [AAAAAAAA] 0 [DDDDDDDD] 0 [EEEEEEEE] 1
+Onde:
+
+0111 = Prefixo Direct Mode
+CC = Comando: 11 = Write, 01 = Verify
+AA AAAAAAAA = CV number - 1 (10 bits, 0-1023 = CV1-1024)
+DDDDDDDD = Dado a escrever/verificar
+EEEEEEEE = XOR dos 3 bytes anteriores
+
+Exemplo - Escrever CV513=5:
+CV513 = offset 0 (513-513=0)
+0111 11 00 = 0x7C (Write, CV high bits = 00)
+0000 0000 = 0x00 (CV low bits = 0)
+0000 0101 = 0x05 (dado = 5)
+XOR = 0x7C ^ 0x00 ^ 0x05 = 0x79
+
+Pacote: 0x7C 0x00 0x05 0x79
+4. ACK (Acknowledgment)
+O decoder responde com pulso de corrente:
+
+60mA acima do idle
+Duração: 6ms (±1ms tolerância)
+No nosso caso: Ligar todas saídas por 6ms
+
+cvoid dcc_ack(void) {
+    OUT_PORT = 0xFF;    // Liga todas saídas
+    _delay_ms(6);       // 6ms
+    OUT_PORT = outputs; // Restaura estado
+}
+```
+
+### 5. SEQUÊNCIA COMPLETA DE WRITE
+```
+Central envia:
+1. Reset Packet x3 (mínimo)
+2. Write Packet x5 (mínimo) 
+3. Reset ou Write Packet x6 (recuperação)
+
+Decoder:
+- Detecta Reset → entra Service Mode
+- Recebe Write → grava CV
+- Dá ACK (pulso 6ms)
+- Após timeout sem pacotes → sai de Service Mode
+6. CVs PARA ACCESSORY DECODER (NMRA S-9.2.2)
+CVFunção513 (CV1)Endereço LSB514 (CV2)Auxiliar519 (CV7)Versão520 (CV8)Manufacturer ID521 (CV9)Endereço MSB541 (CV29)Configuração
+7. IMPLEMENTAÇÃO SIMPLIFICADA PARA NOSSO DECODER
+O que precisamos implementar:
+c/* Detectar entrada em Service Mode */
+if(pkt[0] == 0 && pkt[1] == 0) {
+    svc_mode = 1;
+    svc_timeout = 100;  // ~2 segundos
+}
+
+/* Processar pacote Direct Mode */
+if(svc_mode && (pkt[0] & 0xF0) == 0x70) {
+    uint8_t cmd = (pkt[0] >> 2) & 0x03;
+    uint16_t cv = ((pkt[0] & 0x03) << 8) | pkt[1];
+    uint8_t data = pkt[2];
+    
+    if(cmd == 0x03) {  // Write
+        eeprom_write(cv, data);
+        dcc_ack();
+    }
+    else if(cmd == 0x01) {  // Verify
+        if(eeprom_read(cv) == data) {
+            dcc_ack();
+        }
+    }
+}
+8. ESTIMATIVA DE CÓDIGO
+FunçãoBytes estimadosDetectar Reset~20Parse Direct Mode~50Write CV~30Verify CV~20ACK~15Timeout~20TOTAL~150-200 bytes
+9. COMPATIBILIDADE
+
+MRC Prodigy: Suporta Direct Mode ✅
+NCE: Suporta Direct Mode ✅
+DCC-EX: Suporta Direct Mode ✅
+JMRI: Suporta todos os modos ✅
+
+10. MINHA RECOMENDAÇÃO
+Implementar APENAS Direct Mode (0111CCAA):
+
+É o padrão moderno (obrigatório desde 2002)
+Mais simples de implementar
+Suportado por todas centrais atuais
+Paged Mode e Register Mode são legados

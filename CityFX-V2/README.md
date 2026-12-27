@@ -4,13 +4,15 @@ Segunda versão do projeto CityFX — desenvolvido com Claude para ASPAFER-3D.
 
 ## Descrição
 
-CityFX V2 traz melhorias e novas funcionalidades sobre a V1, com refinamentos de arquitetura e performance.
+CityFX com ATtiny4313: `src/PLACA_V1` (decoder de iluminação) e `src/APA102_SINAIS` (sinais com LED APA102).
+Estado de teste: [LEIA_ME_BANCADA.md](../LEIA_ME_BANCADA.md).
 
 ## Estrutura
 
 ```
 CityFX-V2/
 ├── README.md
+├── docs/         # Manuais e testes
 └── src/          # Código-fonte
 ```
 

@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manual CityFX V2 - Completo</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 2cm;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            line-height: 1.4;
+            color: #333;
+            max-width: 21cm;
+            margin: 0 auto;
+            padding: 1cm;
+            background: #f5f5f5;
+        }
+        
+        .page {
+            background: white;
+            padding: 2cm;
+            margin-bottom: 1cm;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            page-break-after: always;
+        }
+        
+        .cover {
+            text-align: center;
+            padding-top: 5cm;
+        }
+        
+        .cover h1 {
+            font-size: 48px;
+            color: #1F4788;
+            margin-bottom: 0.5cm;
+        }
+        
+        .cover h2 {
+            font-size: 20px;
+            color: #666;
+            margin-bottom: 0.3cm;
+        }
+        
+        .cover .version {
+            font-size: 16px;
+            color: #888;
+            margin: 1cm 0;
+        }
+        
+        h1 {
+            color: #1F4788;
+            font-size: 24px;
+            margin: 1cm 0 0.5cm 0;
+            border-bottom: 3px solid #1F4788;
+            padding-bottom: 0.3cm;
+        }
+        
+        h2 {
+            color: #1F4788;
+            font-size: 18px;
+            margin: 0.8cm 0 0.4cm 0;
+        }
+        
+        h3 {
+            color: #1F4788;
+            font-size: 14px;
+            margin: 0.5cm 0 0.3cm 0;
+        }
+        
+        p {
+            margin-bottom: 0.3cm;
+            text-align: justify;
+            font-size: 11px;
+        }
+        
+        ul, ol {
+            margin-left: 1cm;
+            margin-bottom: 0.5cm;
+        }
+        
+        li {
+            margin-bottom: 0.2cm;
+            font-size: 11px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 0.5cm 0;
+            font-size: 10px;
+        }
+        
+        th {
+            background: #1F4788;
+            color: white;
+            padding: 8px;
+            text-align: left;
+            font-weight: bold;
+        }
+        
+        td {
+            border: 1px solid #ddd;
+            padding: 6px;
+        }
+        
+        tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+        
+        .cv-basico {
+            background: #FFE699 !important;
+        }
+        
+        .cv-layout {
+            background: #C5E0B4 !important;
+        }
+        
+        .cv-feedback {
+            background: #F4B084 !important;
+        }
+        
+        .cv-xyz {
+            background: #B4C7E7 !important;
+        }
+        
+        .cv-futuro {
+            background: #D9D9D9 !important;
+        }
+        
+        .destaque {
+            background: #FFF3CD;
+            border-left: 4px solid #FFC107;
+            padding: 0.3cm;
+            margin: 0.5cm 0;
+            font-size: 11px;
+        }
+        
+        .codigo {
+            background: #f4f4f4;
+            border: 1px solid #ddd;
+            padding: 0.3cm;
+            font-family: 'Courier New', monospace;
+            font-size: 10px;
+            margin: 0.3cm 0;
+            white-space: pre;
+        }
+        
+        .nota {
+            background: #E3F2FD;
+            border-left: 4px solid #2196F3;
+            padding: 0.3cm;
+            margin: 0.5cm 0;
+            font-size: 10px;
+            font-style: italic;
+        }
+        
+        @media print {
+            body {
+                background: white;
+                max-width: 100%;
+                padding: 0;
+            }
+            
+            .page {
+                box-shadow: none;
+                margin: 0;
+                padding: 0;
+            }
+            
+            .no-print {
+                display: none;
+            }
+        }
+        
+        .btn-print {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 30px;
+            background: #1F4788;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            z-index: 1000;
+        }
+        
+        .btn-print:hover {
+            background: #0D2A52;
+        }
+    </style>
+</head>
+<body>
+
+<button class="btn-print no-print" onclick="window.print()">🖨️ IMPRIMIR MANUAL</button>
+
+<!-- CAPA -->
+<div class="page cover">
+    <h1>CityFX V2</h1>
+    <h2>DECODER DCC PARA SINALIZAÇÃO FERROVIÁRIA</h2>
+    <h2 style="font-style: italic; margin-top: 1cm;">Manual Completo de CVs e Configuração</h2>
+    
+    <div class="version">
+        <p style="font-size: 16px;"><strong>Versão Firmware: V3.3.0 FEPASA/SPSF</strong></p>
+        <p>Companhias: FEPASA • RUMO • MRS • CPEFS • SPSF (Kodachrome)</p>
+    </div>
+    
+    <div style="margin-top: 3cm;">
+        <p style="font-size: 18px;"><strong>ASPAFER</strong></p>
+        <p>Associação Paulista de Ferromodelismo</p>
+        <p style="margin-top: 0.5cm;">Projeto: Alfonso Rosell</p>
+        <p>Março 2026</p>
+    </div>
+</div>
+
+<!-- PÁGINA 1: INTRODUÇÃO + SPECS -->
+<div class="page">
+    <h1>1. INTRODUÇÃO</h1>
+    
+    <p>O <strong>CityFX V2</strong> é um decoder DCC profissional desenvolvido para controlar sinalização ferroviária em maquetes de ferromodelismo, com foco em reproduzir fielmente o sistema de sinalização da FEPASA (Ferrovia Paulista S.A.) e outras companhias brasileiras.</p>
+    
+    <h2>Características Principais</h2>
+    <ul>
+        <li>Microcontrolador: ATtiny4313 @ 8MHz RC interno</li>
+        <li>Suporta LEDs APA102 e SK9822 (compatíveis)</li>
+        <li>7 canais de saída independentes (PB0-PB6)</li>
+        <li>Sistema ROA (Regulamento Operacional Abstrato) validado</li>
+        <li>14 aspectos de sinalização (A0-A13) conforme Anexo A FEPASA</li>
+        <li>6 tipos de layout diferentes</li>
+        <li>Sistema de feedback com 4 entradas (PD3-PD6)</li>
+        <li>24 CVs configuráveis (CV513-CV569)</li>
+    </ul>
+    
+    <h1 style="margin-top: 1cm;">2. ESPECIFICAÇÕES TÉCNICAS</h1>
+    
+    <table>
+        <tr>
+            <th>PARÂMETRO</th>
+            <th>ESPECIFICAÇÃO</th>
+        </tr>
+        <tr>
+            <td>Microcontrolador</td>
+            <td>ATtiny4313 (4KB flash, 256B RAM, 256B EEPROM)</td>
+        </tr>
+        <tr>
+            <td>Clock</td>
+            <td>8MHz RC interno calibrado</td>
+        </tr>
+        <tr>
+            <td>Tensão operação</td>
+            <td>5V DC regulado</td>
+        </tr>
+        <tr>
+            <td>Tensão DCC trilho</td>
+            <td>12-18V AC/DC (sinal quadrado)</td>
+        </tr>
+        <tr>
+            <td>LEDs suportados</td>
+            <td>APA102, SK9822-EC20 (selecionável via CV546)</td>
+        </tr>
+        <tr>
+            <td>Canais saída</td>
+            <td>7 canais (PB0-PB6) + clock comum PB7</td>
+        </tr>
+        <tr>
+            <td>Entradas feedback</td>
+            <td>4 entradas (PD3-PD6) com pull-up interno</td>
+        </tr>
+        <tr>
+            <td>Protocolo DCC</td>
+            <td>NMRA compliant, Operations + Service Mode</td>
+        </tr>
+        <tr>
+            <td>Endereçamento</td>
+            <td>CV513: 1-255 (NUNCA usar CV1!)</td>
+        </tr>
+        <tr>
+            <td>Firmware atual</td>
+            <td>V3.3.0 FEPASA/SPSF (março 2026)</td>
+        </tr>
+        <tr>
+            <td>Flash utilizado</td>
+            <td>~94% (3.8KB / 4.0KB com LTO)</td>
+        </tr>
+    </table>
+</div>
+
+<!-- PÁGINA 2: TABELA COMPLETA CVs -->
+<div class="page">
+    <h1>3. TABELA COMPLETA DE CVs</h1>
+    
+    <table>
+        <tr>
+            <th style="width: 10%;">CV</th>
+            <th style="width: 50%;">FUNÇÃO</th>
+            <th style="width: 20%;">RANGE</th>
+            <th style="width: 20%;">PADRÃO</th>
+        </tr>
+        
+        <!-- CVs BÁSICOS -->
+        <tr class="cv-basico">
+            <td><strong>CV513</strong></td>
+            <td>Endereço DCC</td>
+            <td>1-255</td>
+            <td>1</td>
+        </tr>
+        <tr class="cv-basico">
+            <td><strong>CV545</strong></td>
+            <td>Companhia (0=FEPASA, 1=RUMO, 2=MRS, 3=CPEFS, 4=SPSF, 255=simples)</td>
+            <td>0-4, 255</td>
+            <td>0</td>
+        </tr>
+        <tr class="cv-basico">
+            <td><strong>CV546</strong></td>
+            <td>Modo LED (0=APA102, 1=SK9822)</td>
+            <td>0-1</td>
+            <td>1</td>
+        </tr>
+        <tr class="cv-basico">
+            <td><strong>CV547</strong></td>
+            <td>Brilho global (0=min, 255=max)</td>
+            <td>0-255</td>
+            <td>31</td>
+        </tr>
+        <tr class="cv-basico">
+            <td><strong>CV548</strong></td>
+            <td>Taxa pisca (unidade 10ms, ex: 50 = 500ms)</td>
+            <td>0-255</td>
+            <td>50</td>
+        </tr>
+        <tr class="cv-basico">
+            <td><strong>CV549</strong></td>
+            <td>Velocidade fade (0=off, 1-255=velocidade)</td>
+            <td>0-255</td>
+            <td>0</td>
+        </tr>
+        
+        <!-- CVs LAYOUT ROA -->
+        <tr class="cv-layout">
+            <td><strong>CV550</strong></td>
+            <td>Tipo layout ROA (ver seção 5)</td>
+            <td>0-5</td>
+            <td>0</td>
+        </tr>
+        <tr class="cv-layout">
+            <td><strong>CV551</strong></td>
+            <td>Sub-modo (depende tipo layout)</td>
+            <td>0-255</td>
+            <td>0</td>
+        </tr>
+        <tr class="cv-layout">
+            <td><strong>CV552</strong></td>
+            <td>Grupo cascata A (bitmap 7 bits)</td>
+            <td>0-127</td>
+            <td>0</td>
+        </tr>
+        <tr class="cv-layout">
+            <td><strong>CV553</strong></td>
+            <td>Grupo cascata B (bitmap 7 bits)</td>
+            <td>0-127</td>
+            <td>0</td>
+        </tr>
+        <tr class="cv-layout">
+            <td><strong>CV554</strong></td>
+            <td>Grupo cascata C (reservado futuro)</td>
+            <td>0-127</td>
+            <td>0</td>
+        </tr>
+        
+        <!-- CVs FEEDBACK -->
+        <tr class="cv-feedback">
+            <td><strong>CV555</strong></td>
+            <td>Feedback enable (bitmap: bit 0=PD3, 1=PD4, 2=PD5, 3=PD6)</td>
+            <td>0-15</td>
+            <td>0</td>
+        </tr>
+        <tr class="cv-feedback">
+            <td><strong>CV556</strong></td>
+            <td>PD3 controla qual PB (0-6)</td>
+            <td>0-6</td>
+            <td>0</td>
+        </tr>
+        <tr class="cv-feedback">
+            <td><strong>CV557</strong></td>
+            <td>PD4 controla qual PB (0-6)</td>
+            <td>0-6</td>
+            <td>1</td>
+        </tr>
+        <tr class="cv-feedback">
+            <td><strong>CV558</strong></td>
+            <td>PD5 controla qual PB (0-6)</td>
+            <td>0-6</td>
+            <td>2</td>
+        </tr>
+        <tr class="cv-feedback">
+            <td><strong>CV559</strong></td>
+            <td>PD6 controla qual PB (0-6)</td>
+            <td>0-6</td>
+            <td>3</td>
+        </tr>
+        
+        <!-- CVs ESTRUTURA XYZ -->
+        <tr class="cv-xyz">
+            <td><strong>CV560</strong></td>
+            <td>Estrutura XYZ canal 0 (PB0 pino 12)</td>
+            <td>100-999</td>
+            <td>321</td>
+        </tr>
+        <tr class="cv-xyz">
+            <td><strong>CV561</strong></td>
+            <td>Estrutura XYZ canal 1 (PB1 pino 13)</td>
+            <td>100-999</td>
+            <td>221</td>
+        </tr>
+        <tr class="cv-xyz">
+            <td><strong>CV562</strong></td>
+            <td>Estrutura XYZ canal 2 (PB2 pino 14)</td>
+            <td>100-999</td>
+            <td>111</td>
+        </tr>
+        <tr class="cv-xyz">
+            <td><strong>CV563</strong></td>
+            <td>Estrutura XYZ canal 3 (PB3 pino 15)</td>
+            <td>100-999</td>
+            <td>321</td>
+        </tr>
+        <tr class="cv-xyz">
+            <td><strong>CV564</strong></td>
+            <td>Estrutura XYZ canal 4 (PB4 pino 16)</td>
+            <td>100-999</td>
+            <td>211</td>
+        </tr>
+        <tr class="cv-xyz">
+            <td><strong>CV565</strong></td>
+            <td>Estrutura XYZ canal 5 (PB5 pino 17)</td>
+            <td>100-999</td>
+            <td>111</td>
+        </tr>
+        <tr class="cv-xyz">
+            <td><strong>CV566</strong></td>
+            <td>Estrutura XYZ canal 6 (PB6 pino 18)</td>
+            <td>100-999</td>
+            <td>321</td>
+        </tr>
+        
+        <!-- CVs FUTURO -->
+        <tr class="cv-futuro">
+            <td><strong>CV567</strong></td>
+            <td>Correlação avançada (FUTURO)</td>
+            <td>0-255</td>
+            <td>0</td>
+        </tr>
+        <tr class="cv-futuro">
+            <td><strong>CV568</strong></td>
+            <td>Correlação avançada (FUTURO)</td>
+            <td>0-255</td>
+            <td>0</td>
+        </tr>
+        <tr class="cv-futuro">
+            <td><strong>CV569</strong></td>
+            <td>Correlação avançada (FUTURO)</td>
+            <td>0-255</td>
+            <td>0</td>
+        </tr>
+    </table>
+    
+    <div class="nota">
+        <strong>LEGENDA CORES:</strong> 🟨 CVs Básicos | 🟩 CVs Layout ROA | 🟧 CVs Feedback | 🟦 CVs Estrutura XYZ | ⬜ Reservado Futuro
+    </div>
+</div>
+
+<!-- PÁGINA 3: ASPECTOS FEPASA -->
+<div class="page">
+    <h1>4. ASPECTOS FEPASA (A0-A13)</h1>
+    
+    <p>Tabela completa dos 14 aspectos de sinalização implementados, baseados no Anexo A do Regulamento Operacional da FEPASA, validados pelo Sr. Ganzela (engenheiro FEPASA aposentado).</p>
+    
+    <table>
+        <tr>
+            <th style="width: 8%;">ID</th>
+            <th style="width: 20%;">NOME</th>
+            <th style="width: 18%;">COR</th>
+            <th style="width: 15%;">RGB</th>
+            <th style="width: 10%;">PISCA</th>
+            <th style="width: 29%;">APLICAÇÃO</th>
+        </tr>
+        <tr>
+            <td><strong>A0</strong></td>
+            <td>PARADA</td>
+            <td>Vermelho</td>
+            <td>255,0,0</td>
+            <td>NÃO</td>
+            <td>Parada absoluta, linha bloqueada</td>
+        </tr>
+        <tr>
+            <td><strong>A1</strong></td>
+            <td>RESTRITO</td>
+            <td>Verm+Amarelo</td>
+            <td>255,128,0</td>
+            <td>NÃO</td>
+            <td>Aproximação restrita, preparar parada</td>
+        </tr>
+        <tr>
+            <td><strong>A2</strong></td>
+            <td>LIMITADO</td>
+            <td>Amarelo</td>
+            <td>255,180,0</td>
+            <td>NÃO</td>
+            <td>Velocidade limitada, via ocupada adiante</td>
+        </tr>
+        <tr>
+            <td><strong>A3</strong></td>
+            <td>LIM LIM</td>
+            <td>Amar+Amarelo</td>
+            <td>255,180,0</td>
+            <td>NÃO</td>
+            <td>Limitado duplo, cadeia restrição</td>
+        </tr>
+        <tr>
+            <td><strong>A4</strong></td>
+            <td>LIVRE</td>
+            <td>Verde</td>
+            <td>0,255,0</td>
+            <td>NÃO</td>
+            <td>Via livre, rota direta</td>
+        </tr>
+        <tr>
+            <td><strong>A5</strong></td>
+            <td>LIM LIVRE</td>
+            <td>Verde+Amarelo</td>
+            <td>128,255,0</td>
+            <td>NÃO</td>
+            <td>Limitado livre, rota divergente</td>
+        </tr>
+        <tr>
+            <td><strong>A6</strong></td>
+            <td>LIVRE LIM</td>
+            <td>Verde+Verde</td>
+            <td>0,255,128</td>
+            <td>NÃO</td>
+            <td>Livre limitado, aproximação AMVs</td>
+        </tr>
+        <tr>
+            <td><strong>A7</strong></td>
+            <td>RESERVADO</td>
+            <td>Desligado</td>
+            <td>0,0,0</td>
+            <td>NÃO</td>
+            <td>RESERVADO FUTURO</td>
+        </tr>
+        <tr style="background: #FFF9E6;">
+            <td><strong>A8</strong></td>
+            <td>MANOBRA</td>
+            <td>Amarelo PISCA</td>
+            <td>255,180,0</td>
+            <td><strong>SIM 1Hz</strong></td>
+            <td>Anão manobra, movimentação interna</td>
+        </tr>
+        <tr style="background: #F3E6FF;">
+            <td><strong>A9</strong></td>
+            <td>MANUTENÇÃO</td>
+            <td>Violeta PISCA</td>
+            <td>148,0,211</td>
+            <td><strong>SIM 1Hz</strong></td>
+            <td>Pátio manutenção/oficinas</td>
+        </tr>
+        <tr>
+            <td><strong>A10</strong></td>
+            <td>ANÃO AVISO</td>
+            <td>Amarelo FIXO</td>
+            <td>255,180,0</td>
+            <td>NÃO</td>
+            <td>Anão distante, aviso fixo</td>
+        </tr>
+        <tr style="background: #FFF9E6;">
+            <td><strong>A11</strong></td>
+            <td>ANÃO REDUÇÃO</td>
+            <td>Amarelo PISCA</td>
+            <td>255,180,0</td>
+            <td><strong>SIM 1Hz</strong></td>
+            <td>Anão médio, redução velocidade</td>
+        </tr>
+        <tr>
+            <td><strong>A12</strong></td>
+            <td>PÁTIO ABERTO</td>
+            <td>Verm+Amar COMP</td>
+            <td>255,0,0</td>
+            <td>NÃO</td>
+            <td>Entrada pátio liberada (composto)</td>
+        </tr>
+        <tr style="background: #FFE6E6;">
+            <td><strong>A13</strong></td>
+            <td>PÁTIO FECHADO</td>
+            <td>Vermelho PISCA</td>
+            <td>255,0,0</td>
+            <td><strong>SIM 1Hz</strong></td>
+            <td>Entrada pátio bloqueada</td>
+        </tr>
+    </table>
+    
+    <div class="nota">
+        <strong>NOTA:</strong> Aspectos com fundo colorido indicam piscante 1Hz (A8, A9, A11, A13).
+    </div>
+</div>
+
+<!-- PÁGINA 4: TIPOS DE LAYOUT -->
+<div class="page">
+    <h1>5. TIPOS DE LAYOUT ROA (CV550)</h1>
+    
+    <p>O CityFX V2 implementa 6 tipos diferentes de layout ferroviário, cada um com lógica específica de sinalização conforme Regulamento Operacional Abstrato (ROA).</p>
+    
+    <h2>TIPO 0 — Linha Dupla com Crossover</h2>
+    <p><strong>Aplicação:</strong> Linha principal dupla com possibilidade de mudança de via.</p>
+    <ul>
+        <li><strong>XYZ ≥ 300</strong> (Poste alto): F1=OFF → A4 Livre (reto) | F1=ON → A5 Lim Livre (divergente)</li>
+        <li><strong>XYZ ≥ 200</strong> (Poste avançado): A6 Livre Lim (aviso AMVs)</li>
+        <li><strong>XYZ ≥ 100</strong> (Anão): F1=OFF → A10 fixo | F1=ON → A8 pisca</li>
+    </ul>
+    
+    <h2>TIPO 1 — Estações</h2>
+    <p><strong>Aplicação:</strong> Estações de passageiros com pátio de manobra.</p>
+    <ul>
+        <li><strong>XYZ ≥ 300</strong> (Poste alto): F1=OFF → A2 Limitado (entrada) | F1=ON → A4 Livre (partida)</li>
+        <li><strong>XYZ ≥ 100</strong> (Anão interior): F1=OFF → A0 Parada | F1=ON → A8 Manobra</li>
+    </ul>
+    
+    <h2>TIPO 2 — Linha Única com Desvio</h2>
+    <p><strong>Aplicação:</strong> Linha singela com passing siding (cruzamento).</p>
+    <ul>
+        <li><strong>XYZ ≥ 300</strong> (Poste alto): F1=OFF → A5 Lim Livre (entrada) | F1=ON → A4 Livre (saída)</li>
+        <li><strong>XYZ ≥ 200</strong> (Poste avançado): A6 Livre Lim (aviso cruzamento)</li>
+    </ul>
+    
+    <h2>TIPO 3 — Pátios</h2>
+    <p><strong>Aplicação:</strong> Pátios de classificação e manobra.</p>
+    <ul>
+        <li><strong>XYZ = 201</strong> (Entrada pátio 2+1): F1=OFF → A13 Pátio Fechado | F1=ON → A12 Pátio Aberto</li>
+        <li><strong>XYZ ≥ 300</strong> (Poste alto entrada): F1=OFF → A0 Parada | F1=ON → A1 Restrito</li>
+        <li><strong>XYZ ≥ 100</strong> (Anão garganta): F1=OFF → A0 Parada | F1=ON → A8 Manobra</li>
+    </ul>
+    
+    <h2>TIPO 4 — Viradores</h2>
+    <p><strong>Aplicação:</strong> Instalações de virador (turntable) e rotundas.</p>
+    <ul>
+        <li><strong>XYZ ≥ 300</strong> (Poste alto): F1=OFF → A0 Parada | F1=ON → A2 Limitado (entrada)</li>
+        <li><strong>XYZ ≥ 100</strong> (Anão centro): F1=OFF → A0 Parada | F1=ON → A8 Manobra</li>
+    </ul>
+    
+    <h2>TIPO 5 — Sinalização Especial (FUTURO)</h2>
+    <p><strong>Aplicação:</strong> Túneis, pontes, trechos perigosos. <em>Status: RESERVADO.</em></p>
+</div>
+
+<!-- PÁGINA 5: ESTRUTURA XYZ + COMANDOS F1/F2 -->
+<div class="page">
+    <h1>6. ESTRUTURA XYZ (CV560-566)</h1>
+    
+    <p>A estrutura XYZ define a configuração física do poste. Formato: número decimal 100-999.</p>
+    
+    <ul>
+        <li><strong>X</strong> (centena) = LEDs superiores (0-9)</li>
+        <li><strong>Y</strong> (dezena) = LEDs intermediários (0-9)</li>
+        <li><strong>Z</strong> (unidade) = LEDs inferiores (0-9)</li>
+    </ul>
+    
+    <table>
+        <tr>
+            <th>XYZ</th>
+            <th>ESTRUTURA</th>
+            <th>APLICAÇÃO</th>
+        </tr>
+        <tr><td>321</td><td>3 sup, 2 méd, 1 inf</td><td>Poste alto linha principal</td></tr>
+        <tr><td>221</td><td>2 sup, 2 méd, 1 inf</td><td>Poste avançado</td></tr>
+        <tr><td>111</td><td>1 sup, 1 méd, 1 inf</td><td>Anão padrão</td></tr>
+        <tr><td>201</td><td>2 sup, 0 méd, 1 inf</td><td>Entrada pátio (composto)</td></tr>
+        <tr><td>100</td><td>1 superior apenas</td><td>Sinal simples</td></tr>
+    </table>
+    
+    <h1 style="margin-top: 1cm;">7. COMANDOS F1/F2 (OPERATIONS MODE)</h1>
+    
+    <p>O CityFX V2 responde a comandos DCC no modo normal de operação.</p>
+    
+    <table>
+        <tr>
+            <th>COMANDO</th>
+            <th>ESTADO</th>
+            <th>SIGNIFICADO</th>
+        </tr>
+        <tr><td>F1=OFF, F2=OFF</td><td>activate=0</td><td>Rota normal/direta</td></tr>
+        <tr><td>F1=ON, F2=OFF</td><td>activate=1</td><td>Rota divergente/ativada</td></tr>
+        <tr><td>F1=OFF, F2=ON</td><td>activate=2</td><td>Estado especial (futuro)</td></tr>
+        <tr><td>F1=ON, F2=ON</td><td>activate=3</td><td>Estado especial (futuro)</td></tr>
+    </table>
+    
+    <div class="destaque">
+        <strong>EXEMPLO PRÁTICO — Linha Dupla (CV550=0), Poste Alto (CV560=321):</strong><br>
+        • F1=OFF → A4 Verde (Livre, rota direta)<br>
+        • F1=ON → A5 Verde+Amarelo (Lim Livre, rota divergente)
+    </div>
+    
+    <h3>Programação NCE PowerCab:</h3>
+    <div class="codigo">PROG ON MAIN
+SEL ADDR [endereço CV513]
+FUNC 1 [ON/OFF] → controla rota
+FUNC 2 [reservado futuro]</div>
+</div>
+
+<!-- PÁGINA 6: TESTES DE BANCADA -->
+<div class="page">
+    <h1>8. SEQUÊNCIA DE TESTES DE BANCADA</h1>
+    
+    <h2>EQUIPAMENTO NECESSÁRIO</h2>
+    <ul>
+        <li>Central DCC (NCE, Digitrax, ESU, etc.)</li>
+        <li>Fonte 12-18V DC ou booster DCC</li>
+        <li>8× resistores 47Ω 1/4W (PB0-PB7)</li>
+        <li>Multímetro digital</li>
+        <li>Fita LEDs APA102/SK9822 para teste final</li>
+    </ul>
+    
+    <h2>TESTE 1 — DCC ALIVE</h2>
+    <ol>
+        <li>Ligue a central DCC</li>
+        <li>Meça tensão DCC no trilho: ~14-18V oscilante</li>
+        <li>LED PD1 do CityFX_V2 deve piscar</li>
+    </ol>
+    <div class="destaque">✅ PASSOU: DCC decoder está vivo</div>
+    
+    <h2>TESTE 2 — PROGRAMAÇÃO CV513 (endereço)</h2>
+    <ol>
+        <li>Entre no Service Mode da central</li>
+        <li>Programe CV513 = 1</li>
+        <li>Confirme leitura CV513 = 1</li>
+    </ol>
+    <div class="destaque">✅ PASSOU: EEPROM gravando OK</div>
+    
+    <h2>TESTE 3 — PROGRAMAÇÃO CVs BÁSICOS</h2>
+    <div class="codigo">CV513 = 1    (endereço)
+CV545 = 0    (FEPASA)
+CV546 = 1    (SK9822)
+CV547 = 31   (brilho 100%)
+CV550 = 0    (linha dupla)
+CV560 = 221  (canal 0: poste 2/2/1)
+CV561 = 111  (canal 1: anão 1/1/1)</div>
+    <div class="destaque">✅ PASSOU: CVs gravando corretamente</div>
+    
+    <h2>TESTE 4 — OPERATIONS MODE (F1/F2)</h2>
+    <p><strong>4A — Teste canal PB0 (CV560=221):</strong></p>
+    <ol>
+        <li>Central: F1=OFF</li>
+        <li>Meça tensão PB0: ~0V ou ~5V (aspecto base)</li>
+        <li>Central: F1=ON</li>
+        <li>Meça tensão PB0: deve MUDAR</li>
+    </ol>
+    <div class="destaque">✅ PASSOU: Lookup ROA funcionando</div>
+    
+    <h2>TESTE 5 — CLOCK PB7 (multímetro)</h2>
+    <ol>
+        <li>Central: F1=ON (força update SPI)</li>
+        <li>Meça tensão PB7 DC: ~2.0-2.5V (média)</li>
+    </ol>
+    <div class="destaque">✅ PASSOU: Clock ativo</div>
+    
+    <h2>TESTE FINAL — FITA APA102/SK9822</h2>
+    <ol>
+        <li>Remova resistor PB0</li>
+        <li>Conecte: PB0→SDI, PB7→CLK, VCC→+5V, GND→GND</li>
+        <li>F1=OFF → A4 Verde (livre)</li>
+        <li>F1=ON → A5 Verde+Amarelo (lim livre)</li>
+    </ol>
+    <div class="destaque">✅ VALIDAÇÃO VISUAL: Cores FEPASA corretas!</div>
+</div>
+
+<!-- PÁGINA 7: EXEMPLOS + TROUBLESHOOTING -->
+<div class="page">
+    <h1>9. EXEMPLOS DE CONFIGURAÇÃO</h1>
+    
+    <h2>EXEMPLO 1 — Poste Alto Linha Principal</h2>
+    <table style="width: 50%;">
+        <tr><th>CV</th><th>VALOR</th></tr>
+        <tr><td>CV513</td><td>10</td></tr>
+        <tr><td>CV545</td><td>0</td></tr>
+        <tr><td>CV546</td><td>1</td></tr>
+        <tr><td>CV547</td><td>31</td></tr>
+        <tr><td>CV550</td><td>0</td></tr>
+        <tr><td>CV560</td><td>321</td></tr>
+    </table>
+    <p><strong>Comportamento:</strong> F1=OFF → Verde | F1=ON → Verde+Amarelo</p>
+    
+    <h2>EXEMPLO 2 — Anão de Manobra Pátio</h2>
+    <table style="width: 50%;">
+        <tr><th>CV</th><th>VALOR</th></tr>
+        <tr><td>CV513</td><td>20</td></tr>
+        <tr><td>CV550</td><td>3</td></tr>
+        <tr><td>CV560</td><td>111</td></tr>
+    </table>
+    <p><strong>Comportamento:</strong> F1=OFF → Parada | F1=ON → Amarelo piscante</p>
+    
+    <h2>EXEMPLO 3 — Entrada Pátio (Composto)</h2>
+    <table style="width: 50%;">
+        <tr><th>CV</th><th>VALOR</th></tr>
+        <tr><td>CV513</td><td>30</td></tr>
+        <tr><td>CV550</td><td>3</td></tr>
+        <tr><td>CV560</td><td>201</td></tr>
+    </table>
+    <p><strong>Comportamento:</strong> F1=OFF → Vermelho piscante | F1=ON → Verm+Amar composto</p>
+    
+    <h1 style="margin-top: 1cm;">10. TROUBLESHOOTING</h1>
+    
+    <h2>PROBLEMA: Decoder não responde DCC</h2>
+    <p><strong>✗ SINTOMAS:</strong> LED PD1 não pisca</p>
+    <p><strong>✓ SOLUÇÕES:</strong></p>
+    <ul>
+        <li>Verificar tensão trilho DCC: 14-18V oscilante</li>
+        <li>Verificar alimentação 5V regulada</li>
+        <li>Reprogramar firmware (ISP)</li>
+    </ul>
+    
+    <h2>PROBLEMA: LEDs não acendem</h2>
+    <p><strong>✗ SINTOMAS:</strong> Decoder responde mas LEDs apagados</p>
+    <p><strong>✓ SOLUÇÕES:</strong></p>
+    <ul>
+        <li>Verificar CV546: 0=APA102, 1=SK9822</li>
+        <li>Verificar CV547: valores &lt;16 apagam LEDs</li>
+        <li>Verificar conexões: PB0-6→SDI, PB7→CLK</li>
+    </ul>
+    
+    <h2>PROBLEMA: Cores erradas</h2>
+    <p><strong>✗ SINTOMAS:</strong> LEDs acendem mas cores incorretas</p>
+    <p><strong>✓ SOLUÇÕES:</strong></p>
+    <ul>
+        <li>Verificar CV550 (tipo layout) vs CV560-566 (XYZ)</li>
+        <li>Verificar comando F1/F2 enviado</li>
+        <li>Usar ADPTA V4 com 74HCT125 buffer (reduz ruído)</li>
+    </ul>
+    
+    <h2>PROBLEMA: Flickering (tremor)</h2>
+    <p><strong>✗ SINTOMAS:</strong> LEDs piscam irregularmente</p>
+    <p><strong>✓ SOLUÇÕES:</strong></p>
+    <ul>
+        <li>Adicionar capacitor 100µF próximo aos LEDs</li>
+        <li>Usar ADPTA V4.0.0 com buffer</li>
+        <li>Reduzir comprimento cabos (máx 80cm)</li>
+    </ul>
+</div>
+
+<!-- PÁGINA 8: PINOUT ATtiny4313 -->
+<div class="page">
+    <h1>11. APÊNDICE — PINOUT ATtiny4313</h1>
+    
+    <table>
+        <tr>
+            <th style="width: 8%;">PINO</th>
+            <th style="width: 15%;">NOME</th>
+            <th style="width: 35%;">FUNÇÃO CITYFX V2</th>
+            <th style="width: 42%;">OBSERVAÇÃO</th>
+        </tr>
+        <tr><td>1</td><td>PA2/RESET</td><td>Reset/Programação ISP</td><td>Pull-up 10kΩ obrigatório</td></tr>
+        <tr><td>2</td><td>PD0/RXD</td><td>Feedback (opcional)</td><td>UART RX não usado</td></tr>
+        <tr><td>3</td><td>PD1/TXD</td><td>LED indicador DCC</td><td>Pisca quando recebe DCC</td></tr>
+        <tr><td>4</td><td>PA1/XTAL2</td><td>Cristal OUT (não usado)</td><td>RC interno ativo</td></tr>
+        <tr><td>5</td><td>PA0/XTAL1</td><td>Cristal IN (não usado)</td><td>RC interno ativo</td></tr>
+        <tr><td>6</td><td>PD2/INT0</td><td><strong>DCC INPUT</strong></td><td>Entrada sinal DCC trilho</td></tr>
+        <tr><td>7</td><td>PD3</td><td>Feedback entrada 0</td><td>Pull-up interno, CV555 bit 0</td></tr>
+        <tr><td>8</td><td>PD4</td><td>Feedback entrada 1</td><td>Pull-up interno, CV555 bit 1</td></tr>
+        <tr><td>9</td><td>PD5</td><td>Feedback entrada 2</td><td>Pull-up interno, CV555 bit 2</td></tr>
+        <tr><td>10</td><td>GND</td><td>Terra</td><td>Comum 0V</td></tr>
+        <tr><td>11</td><td>PD6</td><td>Feedback entrada 3</td><td>Pull-up interno, CV555 bit 3</td></tr>
+        <tr><td>12</td><td>PB0</td><td><strong>SDI canal 0</strong></td><td>Dados LEDs chain 0</td></tr>
+        <tr><td>13</td><td>PB1</td><td><strong>SDI canal 1</strong></td><td>Dados LEDs chain 1</td></tr>
+        <tr><td>14</td><td>PB2</td><td><strong>SDI canal 2</strong></td><td>Dados LEDs chain 2</td></tr>
+        <tr><td>15</td><td>PB3</td><td><strong>SDI canal 3</strong></td><td>Dados LEDs chain 3</td></tr>
+        <tr><td>16</td><td>PB4</td><td><strong>SDI canal 4</strong></td><td>Dados LEDs chain 4</td></tr>
+        <tr><td>17</td><td>PB5</td><td><strong>SDI canal 5</strong></td><td>Dados LEDs chain 5</td></tr>
+        <tr><td>18</td><td>PB6</td><td><strong>SDI canal 6</strong></td><td>Dados LEDs chain 6</td></tr>
+        <tr><td>19</td><td>PB7/USCK</td><td><strong>CLK (clock SPI)</strong></td><td>Clock comum todos canais</td></tr>
+        <tr><td>20</td><td>VCC</td><td>Alimentação +5V</td><td>Regulado estável</td></tr>
+    </table>
+    
+    <h1 style="margin-top: 1.5cm;">12. CONTATO E SUPORTE</h1>
+    
+    <p><strong>Projeto CityFX V2 — ASPAFER</strong><br>
+    Associação Paulista de Ferromodelismo</p>
+    
+    <p style="margin-top: 0.5cm;">
+    <strong>Desenvolvedor:</strong> Alfonso Rosell<br>
+    <strong>Firmware:</strong> V3.3.0 FEPASA/SPSF (março 2026)
+    </p>
+    
+    <div class="nota" style="margin-top: 1cm;">
+        <strong>IMPORTANTE:</strong> Este manual foi gerado automaticamente a partir do código-fonte 
+        <em>CityFXV2_V3_3_0_FEPASA_CLAUDE_CODEX.c</em> para garantir 100% de precisão técnica. 
+        Todas as especificações, CVs, aspectos e comportamentos descritos estão validados contra 
+        o firmware real em produção.
+    </div>
+    
+    <p style="text-align: center; margin-top: 2cm; font-size: 10px; color: #888;">
+        — FIM DO MANUAL —<br>
+        Total de páginas: 8 | Total de CVs: 24 | Total de aspectos: 14
+    </p>
+</div>
+
+</body>
+</html>

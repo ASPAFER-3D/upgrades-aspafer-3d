@@ -1,0 +1,176 @@
+=============================================================================
+                    CityFX v3.0 - INTEGRAÇÃO FINAL
+                    RESUMO DAS MUDANÇAS E CORREÇÕES
+=============================================================================
+
+DATA: 01/01/2026
+VERSÃO: v3.0.A (Individual) e v3.0.B (Grupo)
+
+=============================================================================
+ORIGEM DO CÓDIGO
+=============================================================================
+
+BASE: CityFX v1.6-7.B LITE (código completo com Service Mode, PWM, Efeitos)
+    + Correções de threshold descobertas nos testes
+    + Correções de F1/F2 do Gemini (v2.1.5/v2.1.6)
+
+=============================================================================
+CORREÇÕES APLICADAS
+=============================================================================
+
+1. TIMING DCC - THRESHOLD CORRIGIDO
+   
+   ANTES (v1.6-7.B):
+   - T1_MIN = 40µs
+   - T1_MAX = 90µs
+   - T0_MIN = 80µs
+   - Lógica: if (w >= T1_MIN && w <= T1_MAX) bit=1
+   
+   DEPOIS (v3.0):
+   - BIT_THRESHOLD = 150µs
+   - Lógica: if (w < 150µs) bit=1, else bit=0
+   
+   MOTIVO: O DB107 (ponte retificadora) altera os tempos de transição
+   do sinal DCC, mudando a faixa de ~58µs para ~100-120µs (bit 1)
+   e ~100µs para ~150-200µs (bit 0).
+
+2. F1/F2 - BIT CORRETO PARA ON/OFF
+   
+   ANTES (v1.6-7.B):
+   - Usava bit D (bit 3) como comando
+   - all_on = activate;  // activate = (d >> 3) & 0x01
+   
+   DEPOIS (v3.0):
+   - Usa bit R (bit 0) como comando
+   - cmd = d & 0x01;
+   - all_on = cmd;  // Modelo B
+   - process_output(..., cmd, ...);  // Modelo A
+   
+   MOTIVO: O MRC envia:
+   - F1 pressionado: D=1 (activate), R=1 (ON)
+   - F2 pressionado: D=1 (activate), R=0 (OFF)
+   - Botão solto: D=0 (deactivate) - IGNORAR!
+
+3. FÓRMULA DO ENDEREÇO ACC - CORRIGIDA
+
+   Fórmula usada (confirmada nos testes):
+   
+   d_addr = (((~byte1) >> 4) & 0x07) << 6 | (byte0 & 0x3F)
+   pair = (byte1 >> 1) & 0x03
+   acc_addr = ((d_addr - 1) * 4) + pair + 1
+   
+   Onde:
+   - ACC1: d_addr=1, pair=0 → acc_addr = 1
+   - ACC2: d_addr=1, pair=1 → acc_addr = 2
+   - ACC3: d_addr=1, pair=2 → acc_addr = 3
+   - ACC4: d_addr=1, pair=3 → acc_addr = 4
+   - ACC5: d_addr=2, pair=0 → acc_addr = 5
+   - ACC6: d_addr=2, pair=1 → acc_addr = 6
+   - ACC7: d_addr=2, pair=2 → acc_addr = 7
+   - ACC8: d_addr=2, pair=3 → acc_addr = 8
+
+4. FILTRO DE ACTIVATE=0
+
+   Adicionado:
+   if(!activate) return;
+   
+   MOTIVO: Quando o botão é solto, a central envia D=0 (deactivate).
+   Se não filtrarmos, o decoder pode interpretar como comando.
+
+=============================================================================
+FUNCIONALIDADES MANTIDAS
+=============================================================================
+
+✅ Service Mode (ProgTrack) - Programação de CVs
+✅ Watchdog Timer (4 segundos)
+✅ EEPROM com signature ('CG' para Grupo, 'CA' para Individual)
+✅ Estado persistente das saídas
+✅ LED de status com feedback visual
+✅ Timer0 para PWM/tick
+✅ Timer1 para medição de tempo DCC
+✅ INT0 falling edge para captura DCC
+
+MODELO B ESPECÍFICO:
+✅ Efeitos: SODIUM, FLUOR, WELD, RANDOM
+✅ PWM por software (8 canais)
+✅ CV523 = Velocidade dos efeitos
+✅ CV524 = Intensidade PWM
+✅ CV531-538 = Tipo de efeito por saída
+
+MODELO A ESPECÍFICO:
+✅ 8 saídas individuais (ACC1-ACC8 → PB0-PB7)
+✅ CV551-558 = Modo por saída (ON-OFF/PULSO)
+✅ CV523 = Tempo de pulso
+
+=============================================================================
+TABELA DE CVs - MODELO A
+=============================================================================
+
+CV513 = Endereço base low (default 1)
+CV514 = Endereço base high (reservado)
+CV523 = Tempo de pulso (x10ms, default 50 = 500ms)
+CV551 = Modo PB0 (0=ON-OFF, 1=PULSO)
+CV552 = Modo PB1
+CV553 = Modo PB2
+CV554 = Modo PB3
+CV555 = Modo PB4
+CV556 = Modo PB5
+CV557 = Modo PB6
+CV558 = Modo PB7
+
+=============================================================================
+TABELA DE CVs - MODELO B
+=============================================================================
+
+CV513 = Endereço único (default 1)
+CV514 = Endereço high (reservado)
+CV523 = Velocidade dos efeitos (default 128)
+CV524 = Intensidade PWM (default 255)
+CV531 = Efeito PB0 (0=SODIUM, 1=FLUOR, 2=WELD, 3=RANDOM)
+CV532 = Efeito PB1
+CV533 = Efeito PB2
+CV534 = Efeito PB3
+CV535 = Efeito PB4
+CV536 = Efeito PB5
+CV537 = Efeito PB6
+CV538 = Efeito PB7
+
+=============================================================================
+IDENTIFICAÇÃO DO BOOT
+=============================================================================
+
+v3.0.A (Individual): 4 piscadas rápidas
+v3.0.B (Grupo):      3 piscadas rápidas
+
+=============================================================================
+TESTE RECOMENDADO
+=============================================================================
+
+1. Compile e grave o firmware desejado
+2. Coloque no ProgTrack
+3. Configure CV513 se necessário (default = 1)
+4. Mova para Main Track
+5. Verifique o boot (3 ou 4 piscadas)
+
+MODELO A:
+6. Pressione ACC1 F1 → PB0 deve LIGAR
+7. Pressione ACC1 F2 → PB0 deve DESLIGAR
+8. Repita para ACC2-ACC8
+
+MODELO B:
+6. Pressione ACC[CV513] F1 → TODAS as saídas LIGAM (com efeitos)
+7. Pressione ACC[CV513] F2 → TODAS as saídas DESLIGAM
+
+=============================================================================
+ESTIMATIVA DE MEMÓRIA
+=============================================================================
+
+Modelo B (mais complexo):
+- Flash: ~1900 bytes (~93%)
+- RAM: ~60 bytes (~47%)
+
+Modelo A (mais simples):
+- Flash: ~1700 bytes (~83%)
+- RAM: ~55 bytes (~43%)
+
+=============================================================================
