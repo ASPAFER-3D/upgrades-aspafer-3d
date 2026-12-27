@@ -6,10 +6,17 @@ Repositório central de backup e desenvolvimento dos projetos criados com auxíl
 
 | Diretório | Descrição |
 |-----------|-----------|
-| [`CityFX-V1/`](./CityFX-V1/) | CityFX — Versão 1 (base inicial) |
-| [`CityFX-V2/`](./CityFX-V2/) | CityFX — Versão 2 (melhorias e novas funcionalidades) |
+| [`CityFX-V1/`](./CityFX-V1/) | CityFX — decoder de iluminação com ATtiny2313A |
+| [`CityFX-V2/`](./CityFX-V2/) | CityFX — ATtiny4313 (placa V1 e sinais APA102) |
 | [`ServoPoint/`](./ServoPoint/) | Sistema de controle e gerenciamento de servos |
-| [`Virador-ASPAFER/`](./Virador-ASPAFER/) | Sistema do mecanismo Virador da impressora ASPAFER-3D |
+| [`Virador-ASPAFER/`](./Virador-ASPAFER/) | Virador de locomotivas da maquete (programa original de 2007) |
+| [`TRUQUE_D_HO/`](./TRUQUE_D_HO/) | Truque D em HO para a locomotiva Russa (STL, ainda sem teste) |
+
+**Estado de cada item:** ver [LEIA_ME_BANCADA.md](./LEIA_ME_BANCADA.md).
+
+## Créditos
+
+- **LYDO (G. Martens)** e **Paco Cañada**: referências de hardware e firmware DCC. Os arquivos deles não estão aqui; veja os sites dos autores.
 
 ## Sobre
 

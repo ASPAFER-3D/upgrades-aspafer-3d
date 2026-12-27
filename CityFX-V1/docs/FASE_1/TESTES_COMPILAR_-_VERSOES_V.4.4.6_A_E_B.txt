@@ -1,0 +1,37 @@
+VERSÃO V4.4.6_B
+
+Severity	Code	Description	Project	File	Line
+Error		TESTES_CITYFX.elf section `.text' will not fit in region `text'	TESTES_CITYFX		1
+
+Severity	Code	Description	Project	File	Line
+Error		region `text' overflowed by 288 bytes	TESTES_CITYFX		1
+
+Severity	Code	Description	Project	File	Line
+Error		recipe for target 'TESTES_CITYFX.elf' failed	TESTES_CITYFX	C:\TESTES_CITYFX\TESTES_CITYFX\TESTES_CITYFX\Release\Makefile	106
+
+Severity	Code	Description	Project	File	Line
+Error		ld returned 1 exit status	TESTES_CITYFX	collect2.exe	0
+
+
+VERSÃO V.4.4.6_A
+
+Severity	Code	Description	Project	File	Line
+Error		TESTES_CITYFX.elf section `.text' will not fit in region `text'	TESTES_CITYFX		1
+
+Severity	Code	Description	Project	File	Line
+Error		region `text' overflowed by 70 bytes	TESTES_CITYFX		1
+
+Severity	Code	Description	Project	File	Line
+Error		recipe for target 'TESTES_CITYFX.elf' failed	TESTES_CITYFX	C:\TESTES_CITYFX\TESTES_CITYFX\TESTES_CITYFX\Release\Makefile	106
+
+Severity	Code	Description	Project	File	Line
+Error		ld returned 1 exit status	TESTES_CITYFX	collect2.exe	0
+
+TESTES:
+V4.5.6_A_BASE FUNCIONOU PERFEITO, MAIS RAPIDOS OS PISCAS MAS AI CORRIGIMOS NOS CV´S NA VERSÃO COM SERVICE MODE.
+
+V4.4.6_A DEU ERRO COMPILAÇÃO DE ESPAÇO PASSOU 70BYTES. VAMOS OTIMIZAR JUNTOS SO PROCURE NESSE ARQUIVO ROTINAS DUPLICADAS, COMANDO NÃO FUNCIONAIS E DEPURAÇÃO NÃO OTIMIZADA POIS ESTA NO OPTIMIZE (-Os) ENTÃO VERIFIQUE FUNÇÕES NO AVR OU PROGRAMAS INTERNOS QUE CONSIGAM OTIMIZAR ISSO. PESQUISE E VEJA SE ACHA ALGUMA COISA PRA MELHORAR ISSO. 
+
+V4.5.6_BASE FUNCIONOU PERFEITO COMO O BASE ANTIGO. 
+
+V.4.4.6_B NÃO COMPILOU (ELE E MAIOR NOS EFEITOS ENTÃO JA ERA ESPERADO) ELE SUPEROU O EXECESSO DE 288 BYTES E OUTROS ERROS. OS ERROS DOS DOIS ESTÃO NO TXT QUE COLOQUEI NO FOLDER. NESSE VAMOS PROCEDER DA MESMA FORMA QUE DO A. BOM TEMOS TRABALHO. VAMOS COMEÇAR??

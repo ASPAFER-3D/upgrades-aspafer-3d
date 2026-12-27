@@ -1,0 +1,677 @@
+/*******************************************************************************
+ * CityFX V4.6_B_BASE - MODELO B GRUPO COM DETECÇÃO POM (TESTE)
+ * ATtiny2313A @ 8MHz Internal RC
+ * 
+ * BASEADO EM: V4.5_B_BASE (testado e funcionando perfeitamente)
+ * 
+ * PROPÓSITO: Versão de TESTE - Detecção de POM (Programming on Main)
+ *   - DETECÇÃO de pacotes POM (não grava ainda)
+ *   - Switch S1 (PD0) por 6 segundos = Modo Programação
+ *   - LED acende fixo = Modo Programação
+ *   - LED pisca 3x = POM detectado
+ *   - S1 novamente = Sai do modo programação
+ * 
+ * FUNCIONAMENTO MAIN TRACK (igual V4.5_B_BASE - 100% PRESERVADO):
+ *   - ACC único (CV513) controla todas as 8 saídas
+ *   - F1 = Liga todas (cada uma com seu efeito)
+ *   - F2 = Desliga todas
+ *   - Cada saída tem efeito independente (CV531-538)
+ * 
+ * MODO PROGRAMAÇÃO:
+ *   - S1 por 6 segundos = Entra em modo programação
+ *   - LED acende fixo
+ *   - Detecta pacotes POM (NMRA S-9.2.1)
+ *   - LED pisca 3x quando detecta POM
+ *   - S1 novamente (2 segundos) = Sai do modo
+ * 
+ * EFEITOS (CV531-538):
+ *   - 0 = SODIO: Acende gradual (rampa), depois fixo
+ *   - 1 = FLUOR: 3 piscadas início + flicker esporádico
+ *   - 2 = SOLDA: Flicker intenso constante
+ *   - 3 = RANDOM: Liga/desliga aleatório (prédios)
+ * 
+ * Boot: 2 piscadas longas + 1 curta = V4.6_B_BASE
+ ******************************************************************************/
+
+#define F_CPU 8000000UL
+#include <avr/io.h>
+#include <avr/interrupt.h>
+#include <avr/eeprom.h>
+#include <avr/wdt.h>
+#include <util/delay.h>
+
+/*******************************************************************************
+ * HARDWARE
+ ******************************************************************************/
+#define OUT_PORT    PORTB
+#define OUT_DDR     DDRB
+#define OUT_ALL     0xFF
+#define LED_PORT    PORTD
+#define LED_DDR     DDRD
+#define LED_PIN     PD1
+#define DCC_PIN     PD2
+
+/* SWITCH S1 em PD0 */
+#define SW_DDR      DDRD
+#define SW_PORT     PORTD
+#define SW_PINR     PIND
+#define SW_PIN      PD0
+
+#define LED_ON()    (LED_PORT |= (1<<LED_PIN))
+#define LED_OFF()   (LED_PORT &= ~(1<<LED_PIN))
+
+/*******************************************************************************
+ * DCC TIMING
+ ******************************************************************************/
+#define BIT_THRESHOLD   150
+#define T_NOISE         50
+#define T_GAP           500
+#define PRE_MIN         10
+
+#define ST_PRE      0
+#define ST_DATA     1
+#define ST_END      2
+
+/*******************************************************************************
+ * EFEITOS
+ ******************************************************************************/
+#define FX_SODIO    0
+#define FX_FLUOR    1
+#define FX_SOLDA    2
+#define FX_RANDOM   3
+
+/*******************************************************************************
+ * POM DETECTION
+ ******************************************************************************/
+#define LONG_PRESS_MS       6000    /* 6 segundos para entrar em modo programação */
+#define EXIT_PRESS_MS       2000    /* 2 segundos para sair do modo programação */
+#define PRESS_CHECK_MS      100     /* Intervalo de verificação */
+#define SWITCH_CHECK_CNT    100     /* Verificar switch a cada N iterações */
+
+/*******************************************************************************
+ * EEPROM LAYOUT
+ ******************************************************************************/
+#define EE_SIG      2
+#define EE_CV       4
+
+#define CV_ADDR_L   0       /* CV513 - Endereço low */
+#define CV_ADDR_H   1       /* CV514 - Endereço high */
+#define CV_SPEED    10      /* CV523 - Velocidade geral */
+#define CV_INTENS   11      /* CV524 - Intensidade PWM */
+#define CV_FLICKER  12      /* CV525 - Intervalo flicker */
+#define CV_EFFECT   18      /* CV531-538 - Efeito por saída (offset 18-25) */
+#define CV_STATE    46      /* Estado das saídas */
+
+/*******************************************************************************
+ * VARIÁVEIS GLOBAIS
+ ******************************************************************************/
+static volatile uint16_t dcc_tm;
+static volatile uint8_t dcc_pr, dcc_bi, dcc_by, dcc_ln, dcc_st;
+static volatile uint8_t pkt[5];    /* Aumentado para 5 bytes (POM) */
+static volatile uint8_t pkt_ok;
+
+static uint16_t my_addr;
+static uint8_t outputs_on;      /* Estado lógico (F1/F2) */
+static uint8_t out_effect[8];   /* Efeito por saída */
+static uint8_t out_phase[8];    /* Fase do efeito por saída */
+static uint8_t out_timer[8];    /* Timer por saída */
+static uint8_t out_pwm[8];      /* Nível PWM por saída (0-3) */
+
+static uint8_t cfg_speed;       /* CV523 */
+static uint8_t cfg_intens;      /* CV524 */
+static uint8_t cfg_flicker;     /* CV525 */
+
+static uint8_t pwm_cnt;         /* Contador PWM global */
+static uint8_t rnd_seed;        /* Semente random */
+static volatile uint8_t tick, led_t;
+
+/* Modo Programação */
+static uint8_t in_program_mode = 0;
+static uint8_t boot_complete = 0;
+
+/*******************************************************************************
+ * FUNÇÕES EEPROM
+ ******************************************************************************/
+static uint8_t eer(uint8_t o) { 
+    return eeprom_read_byte((uint8_t*)(uintptr_t)(EE_CV + o)); 
+}
+
+static void eew(uint8_t o, uint8_t v) { 
+    eeprom_update_byte((uint8_t*)(uintptr_t)(EE_CV + o), v); 
+}
+
+/*******************************************************************************
+ * RANDOM SIMPLES (LFSR 8-bit)
+ ******************************************************************************/
+static uint8_t rnd(void) {
+    rnd_seed ^= (rnd_seed << 3);
+    rnd_seed ^= (rnd_seed >> 5);
+    rnd_seed ^= (rnd_seed << 4);
+    return rnd_seed;
+}
+
+/*******************************************************************************
+ * CONFIGURAÇÃO DEFAULT - MODELO B
+ ******************************************************************************/
+static void cfg_def(void) {
+    eeprom_update_byte((uint8_t*)(uintptr_t)EE_SIG, 'C');
+    eeprom_update_byte((uint8_t*)(uintptr_t)(EE_SIG + 1), 'G');
+    
+    eew(CV_ADDR_L, 1);      /* CV513 = 1 */
+    eew(CV_ADDR_H, 0);      /* CV514 = 0 */
+    eew(CV_SPEED, 25);      /* CV523 = 25 */
+    eew(CV_INTENS, 200);    /* CV524 = 200 */
+    eew(CV_FLICKER, 50);    /* CV525 = 50 */
+    
+    /* CV531-538: Efeito por saída - 0,1,2,3,0,1,2,3 */
+    eew(CV_EFFECT + 0, FX_SODIO);   /* CV531 - PB0 */
+    eew(CV_EFFECT + 1, FX_FLUOR);   /* CV532 - PB1 */
+    eew(CV_EFFECT + 2, FX_SOLDA);   /* CV533 - PB2 */
+    eew(CV_EFFECT + 3, FX_RANDOM);  /* CV534 - PB3 */
+    eew(CV_EFFECT + 4, FX_SODIO);   /* CV535 - PB4 */
+    eew(CV_EFFECT + 5, FX_FLUOR);   /* CV536 - PB5 */
+    eew(CV_EFFECT + 6, FX_SOLDA);   /* CV537 - PB6 */
+    eew(CV_EFFECT + 7, FX_RANDOM);  /* CV538 - PB7 */
+    
+    eew(CV_STATE, 0);
+}
+
+/*******************************************************************************
+ * CARREGA CONFIGURAÇÃO
+ ******************************************************************************/
+static void cfg_ld(void) {
+    if(eeprom_read_byte((uint8_t*)(uintptr_t)EE_SIG) != 'C' || 
+       eeprom_read_byte((uint8_t*)(uintptr_t)(EE_SIG + 1)) != 'G') {
+        cfg_def();
+    }
+    
+    my_addr = ((eer(CV_ADDR_H) & 0x07) << 8) | eer(CV_ADDR_L);
+    if(my_addr < 1 || my_addr > 2044) my_addr = 1;
+    
+    uint8_t v;
+    v = eer(CV_SPEED);
+    cfg_speed = (v == 0 || v == 0xFF) ? 25 : v;
+    
+    v = eer(CV_INTENS);
+    cfg_intens = (v == 0xFF) ? 200 : v;
+    
+    v = eer(CV_FLICKER);
+    cfg_flicker = (v == 0 || v == 0xFF) ? 50 : v;
+    
+    for(uint8_t i = 0; i < 8; i++) {
+        v = eer(CV_EFFECT + i);
+        out_effect[i] = (v > 3) ? FX_SODIO : v;
+    }
+    
+    outputs_on = eer(CV_STATE);
+    if(outputs_on == 0xFF) outputs_on = 0;
+}
+
+/*******************************************************************************
+ * SALVA ESTADO NA EEPROM
+ ******************************************************************************/
+static void save_state(void) {
+    static uint8_t last_saved = 0xFF;
+    if(outputs_on != last_saved) {
+        eew(CV_STATE, outputs_on);
+        last_saved = outputs_on;
+    }
+}
+
+/*******************************************************************************
+ * ACK VISUAL - 3 piscadas rápidas
+ ******************************************************************************/
+static inline void ack_visual(void) {
+    LED_ON(); _delay_ms(80); LED_OFF(); _delay_ms(80);
+    LED_ON(); _delay_ms(80); LED_OFF(); _delay_ms(80);
+    LED_ON(); _delay_ms(80); LED_OFF(); _delay_ms(80);
+}
+
+/*******************************************************************************
+ * LEITURA DE SWITCH COM DEBOUNCE RIGOROSO
+ * Retorna 1 se TODAS as leituras forem HIGH (botão pressionado)
+ ******************************************************************************/
+static uint8_t is_switch_pressed(void) {
+    if(!boot_complete) return 0;
+    
+    uint8_t count = 0;
+    for(uint8_t i = 0; i < 5; i++) {
+        if(SW_PINR & (1 << SW_PIN)) {
+            count++;
+        } else {
+            return 0;  /* Se qualquer leitura for LOW, retorna 0 imediatamente */
+        }
+        _delay_ms(40);
+    }
+    
+    return (count == 5) ? 1 : 0;  /* Exige TODAS as 5 leituras HIGH */
+}
+
+/*******************************************************************************
+ * INICIA EFEITO (quando F1 é pressionado)
+ ******************************************************************************/
+static void start_effect(uint8_t ch) {
+    out_phase[ch] = 0;
+    out_timer[ch] = 0;
+    out_pwm[ch] = 0;
+    
+    if(out_effect[ch] == FX_FLUOR) {
+        out_phase[ch] = 1;
+        out_timer[ch] = 3;
+    }
+    else if(out_effect[ch] == FX_RANDOM) {
+        out_timer[ch] = (rnd() & 0x7F) + 20;
+    }
+}
+
+/*******************************************************************************
+ * PROCESSA EFEITOS (chamado a cada tick)
+ ******************************************************************************/
+static void process_effects(void) {
+    for(uint8_t i = 0; i < 8; i++) {
+        if(!(outputs_on & (1 << i))) {
+            out_pwm[i] = 0;
+            continue;
+        }
+        
+        switch(out_effect[i]) {
+        
+        case FX_SODIO:
+            if(out_pwm[i] < 3) {
+                out_timer[i]++;
+                if(out_timer[i] >= cfg_speed) {
+                    out_timer[i] = 0;
+                    out_pwm[i]++;
+                }
+            } else {
+                out_pwm[i] = 3;
+            }
+            break;
+            
+        case FX_FLUOR:
+            if(out_phase[i] == 1) {
+                out_timer[i]--;
+                if(out_timer[i] == 0) {
+                    out_phase[i] = 2;
+                    out_pwm[i] = 3;
+                } else {
+                    out_pwm[i] = (out_pwm[i] == 0) ? 2 : 0;
+                }
+            } else {
+                out_pwm[i] = 3;
+                if(rnd() < (255 - cfg_flicker)) {
+                    if(rnd() < 10) out_pwm[i] = 1;
+                }
+            }
+            break;
+            
+        case FX_SOLDA:
+            if(rnd() < cfg_flicker) {
+                out_pwm[i] = (rnd() & 0x01) ? 3 : 0;
+            } else {
+                out_pwm[i] = (rnd() < 128) ? 2 : 0;
+            }
+            break;
+            
+        case FX_RANDOM:
+            if(out_timer[i] > 0) {
+                out_timer[i]--;
+            } else {
+                out_phase[i] ^= 1;
+                out_timer[i] = (rnd() & 0x7F) + 20;
+            }
+            out_pwm[i] = out_phase[i] ? 3 : 0;
+            break;
+        }
+    }
+}
+
+/*******************************************************************************
+ * ATUALIZA SAÍDAS COM PWM SIMPLIFICADO (4 níveis)
+ ******************************************************************************/
+static void update_outputs(void) {
+    uint8_t out = 0;
+    
+    for(uint8_t i = 0; i < 8; i++) {
+        if(out_pwm[i] == 3) {
+            out |= (1 << i);
+        } else if(out_pwm[i] == 2 && pwm_cnt < 2) {
+            out |= (1 << i);
+        } else if(out_pwm[i] == 1 && pwm_cnt < 1) {
+            out |= (1 << i);
+        }
+    }
+    
+    OUT_PORT = out;
+}
+
+/*******************************************************************************
+ * PROCESSAMENTO DE PACOTE DCC - MAIN TRACK
+ ******************************************************************************/
+static void dcc_pkt(void) {
+    if(dcc_ln < 3) return;
+    
+    uint8_t a = pkt[0], d = pkt[1];
+    
+    uint8_t x = 0;
+    for(uint8_t i = 0; i < dcc_ln; i++) x ^= pkt[i];
+    if(x) return;
+    
+    /* Pacote Accessory */
+    if((a & 0xC0) != 0x80) return;
+    if((d & 0x80) != 0x80) return;
+    
+    uint16_t d_addr = ((~d >> 4) & 0x07) << 6 | (a & 0x3F);
+    uint8_t pair = (d >> 1) & 0x03;
+    uint16_t acc_addr = ((d_addr - 1) * 4) + pair + 1;
+    uint8_t cmd = d & 0x01;
+    
+    if(acc_addr != my_addr) return;
+    
+    LED_ON();
+    led_t = 8;
+    
+    if(cmd) {
+        outputs_on = OUT_ALL;
+        for(uint8_t i = 0; i < 8; i++) {
+            start_effect(i);
+        }
+    } else {
+        outputs_on = 0;
+        for(uint8_t i = 0; i < 8; i++) {
+            out_pwm[i] = 0;
+        }
+    }
+    
+    OUT_PORT = outputs_on ? 0xFF : 0;
+    save_state();
+}
+
+/*******************************************************************************
+ * DETECTA PACOTE POM (NMRA S-9.2.1)
+ * Formato: 10AAAAAA 0 1ĀĀĀ1AA0 0 1110GGVV 0 VVVVVVVV 0 DDDDDDDD 0 EEEEEEEE 1
+ ******************************************************************************/
+static uint8_t is_pom_packet(void) {
+    if(dcc_ln < 5) return 0;  /* POM precisa de 5 bytes */
+    
+    /* Verifica checksum ANTES */
+    uint8_t x = 0;
+    for(uint8_t i = 0; i < dcc_ln; i++) x ^= pkt[i];
+    if(x) return 0;  /* Checksum inválido */
+    
+    /* Byte 0: 10AAAAAA (formato Accessory) */
+    if((pkt[0] & 0xC0) != 0x80) return 0;
+    
+    /* Byte 1: 1ĀĀĀ1AA0 (bit7=1, bit3=1 indica POM, bit0=0) */
+    if((pkt[1] & 0x89) != 0x88) return 0;  /* bit7=1, bit3=1, bit0=0 */
+    
+    /* Byte 2: 1110GGVV (GG=11 Write, GG=01 Verify) */
+    if((pkt[2] & 0xFC) != 0xEC) return 0;  /* 1110 11xx = Write CV */
+    
+    return 1;
+}
+
+/*******************************************************************************
+ * PROCESSA POM (VERSÃO TESTE - APENAS DETECÇÃO)
+ ******************************************************************************/
+static void process_pom_test(void) {
+    /* Extrai CV e valor */
+    uint16_t cv = ((pkt[2] & 0x03) << 8) | pkt[3];  /* CV - 1 */
+    uint8_t value = pkt[4];
+    
+    /* Valida CV range (513-576) */
+    if(cv + 1 < 513 || cv + 1 > 576) return;
+    
+    /* TESTE: Apenas detecta, não grava ainda */
+    /* LED pisca 3x = POM detectado */
+    ack_visual();
+    
+    /* Aqui depois gravará: write_cv(cv + 1, value); */
+}
+
+/*******************************************************************************
+ * VERIFICA SWITCH PARA ENTRAR/SAIR DO MODO PROGRAMAÇÃO
+ ******************************************************************************/
+static void check_switch(void) {
+    if(!is_switch_pressed()) return;
+    
+    if(!in_program_mode) {
+        /* Entrar em modo programação: 6 segundos */
+        uint16_t press_time = 0;
+        
+        while(is_switch_pressed()) {
+            wdt_reset();
+            _delay_ms(PRESS_CHECK_MS);
+            press_time += PRESS_CHECK_MS;
+            
+            if(press_time >= LONG_PRESS_MS) {
+                in_program_mode = 1;
+                LED_ON();  /* LED acende fixo */
+                
+                while(is_switch_pressed()) {
+                    wdt_reset();
+                    _delay_ms(50);
+                }
+                
+                ack_visual();  /* 3 piscadas = confirmação */
+                return;
+            }
+        }
+    } else {
+        /* Sair do modo programação: 2 segundos */
+        uint16_t press_time = 0;
+        
+        while(is_switch_pressed()) {
+            wdt_reset();
+            _delay_ms(PRESS_CHECK_MS);
+            press_time += PRESS_CHECK_MS;
+            
+            if(press_time >= EXIT_PRESS_MS) {
+                in_program_mode = 0;
+                LED_OFF();
+                
+                while(is_switch_pressed()) {
+                    wdt_reset();
+                    _delay_ms(50);
+                }
+                
+                return;
+            }
+        }
+    }
+}
+
+/*******************************************************************************
+ * ISR INT0 - RECEPÇÃO DCC
+ ******************************************************************************/
+ISR(INT0_vect) {
+    uint16_t n = TCNT1, w;
+    
+    w = (n >= dcc_tm) ? (n - dcc_tm) : ((0xFFFF - dcc_tm) + n + 1);
+    dcc_tm = n;
+    
+    if(w < T_NOISE) return;
+    if(w > T_GAP) {
+        dcc_st = ST_PRE;
+        dcc_pr = 0;
+        return;
+    }
+    
+    uint8_t b = (w < BIT_THRESHOLD) ? 1 : 0;
+    
+    switch(dcc_st) {
+    case ST_PRE:
+        if(b == 1) {
+            dcc_pr++;
+        } else {
+            if(dcc_pr >= PRE_MIN) {
+                dcc_st = ST_DATA;
+                dcc_bi = 0;
+                dcc_by = 0;
+                dcc_ln = 0;
+            }
+            dcc_pr = 0;
+        }
+        break;
+        
+    case ST_DATA:
+        dcc_by = (dcc_by << 1) | b;
+        dcc_bi++;
+        if(dcc_bi == 8) {
+            if(dcc_ln < 5) pkt[dcc_ln++] = dcc_by;  /* Aumentado para 5 bytes */
+            dcc_bi = 0;
+            dcc_by = 0;
+            dcc_st = ST_END;
+        }
+        break;
+        
+    case ST_END:
+        if(b == 1) {
+            if(dcc_ln >= 3) pkt_ok = 1;
+            dcc_st = ST_PRE;
+            dcc_pr = 1;
+        } else {
+            dcc_st = ST_DATA;
+            dcc_bi = 0;
+            dcc_by = 0;
+        }
+        break;
+    }
+}
+
+/*******************************************************************************
+ * ISR TIMER0 - TICK (~50Hz = 20ms)
+ ******************************************************************************/
+ISR(TIMER0_OVF_vect) {
+    static uint8_t dv = 0;
+    if(++dv >= 78) {
+        dv = 0;
+        tick = 1;
+    }
+}
+
+/*******************************************************************************
+ * INICIALIZAÇÃO
+ ******************************************************************************/
+static void hw_init(void) {
+    OUT_DDR = OUT_ALL;
+    OUT_PORT = 0;
+    
+    LED_DDR |= (1 << LED_PIN);
+    LED_OFF();
+    
+    DDRD &= ~((1 << SW_PIN) | (1 << DCC_PIN));
+    PORTD &= ~((1 << SW_PIN) | (1 << DCC_PIN));
+    
+    /* Desativa UART para liberar PD0 */
+    UCSRB = 0;
+    UCSRC = 0;
+    
+    TCCR0A = (1 << WGM01) | (1 << WGM00);
+    TCCR0B = (1 << CS01);
+    TIMSK |= (1 << TOIE0);
+    
+    TCCR1A = 0;
+    TCCR1B = (1 << CS11);
+    
+    MCUCR |= (1 << ISC01);
+    MCUCR &= ~(1 << ISC00);
+    GIMSK |= (1 << INT0);
+}
+
+/*******************************************************************************
+ * MAIN
+ ******************************************************************************/
+int main(void) {
+    cli();
+    
+    hw_init();
+    wdt_enable(WDTO_4S);
+    cfg_ld();
+    
+    dcc_st = ST_PRE;
+    pkt_ok = 0;
+    pwm_cnt = 0;
+    rnd_seed = 0xAB;
+    in_program_mode = 0;
+    boot_complete = 0;
+    
+    for(uint8_t i = 0; i < 8; i++) {
+        out_phase[i] = 0;
+        out_timer[i] = 0;
+        out_pwm[i] = 0;
+    }
+    
+    sei();
+    
+    /* Boot: 2 piscadas longas + 1 curta = V4.6_B_BASE */
+    LED_ON(); _delay_ms(400); LED_OFF(); _delay_ms(200);
+    LED_ON(); _delay_ms(400); LED_OFF(); _delay_ms(100);
+    LED_ON(); _delay_ms(100); LED_OFF();
+    
+    /* Período de bloqueio: 3 segundos ignorando PD0 */
+    for(uint8_t i = 0; i < 30; i++) {
+        wdt_reset();
+        _delay_ms(100);
+    }
+    
+    boot_complete = 1;
+    
+    /* Se estava ligado, reinicia efeitos */
+    if(outputs_on) {
+        for(uint8_t i = 0; i < 8; i++) {
+            start_effect(i);
+        }
+    }
+    
+    /***************************************************************************
+     * MAIN LOOP
+     ***************************************************************************/
+    static uint8_t switch_check_cnt = 0;
+    
+    for(;;) {
+        wdt_reset();
+        
+        /* Processa DCC PRIMEIRO (crítico!) */
+        if(pkt_ok) {
+            if(in_program_mode) {
+                /* Modo programação: detecta POM */
+                if(is_pom_packet()) {
+                    process_pom_test();  /* TESTE: apenas detecta */
+                }
+                /* Ignora ACC normal quando em modo programação */
+            } else {
+                /* Modo normal: processa ACC */
+                dcc_pkt();
+            }
+            pkt_ok = 0;
+        }
+        
+        /* Verifica switch PERIODICAMENTE (não a cada iteração) */
+        if((++switch_check_cnt >= SWITCH_CHECK_CNT)) {
+            switch_check_cnt = 0;
+            check_switch();
+        }
+        
+        /* Processamento de tick (efeitos) - só no modo normal */
+        if(!in_program_mode && tick) {
+            tick = 0;
+            
+            if(led_t && --led_t == 0) LED_OFF();
+            
+            pwm_cnt++;
+            if(pwm_cnt >= 3) pwm_cnt = 0;
+            
+            if(outputs_on) {
+                process_effects();
+            }
+            
+            update_outputs();
+            
+            rnd_seed ^= (uint8_t)TCNT1;
+        } else if(in_program_mode && tick) {
+            /* No modo programação: só atualiza LED */
+            tick = 0;
+        }
+    }
+}

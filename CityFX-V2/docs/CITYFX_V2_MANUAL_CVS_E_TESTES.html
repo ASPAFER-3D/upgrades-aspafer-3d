@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CityFX V2 – Manual de CVs e Sequência de Testes</title>
+  <style>
+    @media print { body { max-width: 100%; } .no-print { display: none; } }
+    body { font-family: 'Segoe UI', Arial, sans-serif; max-width: 900px; margin: 0 auto; padding: 1rem; color: #222; line-height: 1.4; }
+    h1 { font-size: 1.5rem; border-bottom: 2px solid #333; padding-bottom: 0.3rem; }
+    h2 { font-size: 1.2rem; margin-top: 1.5rem; }
+    h3 { font-size: 1.05rem; margin-top: 1rem; }
+    table { border-collapse: collapse; width: 100%; margin: 0.8rem 0; font-size: 0.9rem; }
+    th, td { border: 1px solid #444; padding: 0.35rem 0.5rem; text-align: left; }
+    th { background: #e0e0e0; font-weight: bold; }
+    tr:nth-child(even) { background: #f8f8f8; }
+    .cv-num { font-weight: bold; white-space: nowrap; }
+    .default { font-family: Consolas, monospace; }
+    .range { font-size: 0.85rem; color: #555; }
+    ul, ol { margin: 0.4rem 0; padding-left: 1.4rem; }
+    .box { border: 1px solid #666; padding: 0.6rem; margin: 0.6rem 0; background: #fafafa; }
+    .check { margin: 0.3rem 0; }
+    .page-break { page-break-before: always; }
+    caption { font-weight: bold; text-align: left; margin-bottom: 0.3rem; }
+    .footnote { font-size: 0.85rem; color: #555; margin-top: 2rem; }
+  </style>
+</head>
+<body>
+
+<h1>CityFX V2 – Manual de CVs e Sequência de Testes</h1>
+<p><strong>Decoder DCC – Sinais luminosos (APA102/SK9822) – ATtiny4313</strong><br>
+Versão firmware: <strong>V3.4.0_ONE_CURSOR</strong> – 6 entradas de feedback (PD0, PD1, PD3, PD4, PD5, PD6); LED diagnóstico em PB0. Aplica-se ao ficheiro <em>CityFXV2_V3.4.0_ONE_CURSOR.c</em>.</p>
+
+<p class="no-print"><strong>Para imprimir em PDF:</strong> Abra este ficheiro no browser (Chrome/Edge) → Menu → Imprimir → Destino «Guardar como PDF» → Guardar.</p>
+
+<hr>
+
+<h2>1. Índice / Resumo das CVs</h2>
+<table>
+  <caption>Todas as CVs graváveis via Service Mode</caption>
+  <thead>
+    <tr>
+      <th>CV</th>
+      <th>Nome / Função</th>
+      <th>Default</th>
+      <th>Intervalo</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td class="cv-num">513</td><td>Endereço DCC</td><td class="default">1</td><td class="range">1–255</td></tr>
+    <tr><td class="cv-num">545</td><td>Companhia / modo saídas</td><td class="default">0xFF</td><td class="range">0–4, 255 (simples)</td></tr>
+    <tr><td class="cv-num">546</td><td>Modo LED (APA / SK9822)</td><td class="default">0</td><td class="range">0=APA102, 1=SK9822</td></tr>
+    <tr><td class="cv-num">547</td><td>Brilho</td><td class="default">200</td><td class="range">0–255</td></tr>
+    <tr><td class="cv-num">548</td><td>Taxa pisca (10 ms unidade)</td><td class="default">0</td><td class="range">0–255</td></tr>
+    <tr><td class="cv-num">549</td><td>Velocidade fade</td><td class="default">0</td><td class="range">0=sem fade, 1–255</td></tr>
+    <tr><td class="cv-num">550</td><td>Tipo layout ROA</td><td class="default">0</td><td class="range">0–5</td></tr>
+    <tr><td class="cv-num">551</td><td>Submodo (conforme layout)</td><td class="default">0</td><td class="range">0–255</td></tr>
+    <tr><td class="cv-num">552</td><td>Grupo cascata A (bitmap)</td><td class="default">0</td><td class="range">0–127 (bits 0–6 = canais)</td></tr>
+    <tr><td class="cv-num">553</td><td>Grupo cascata B (bitmap)</td><td class="default">0</td><td class="range">0–127</td></tr>
+    <tr><td class="cv-num">554</td><td>Grupo cascata C (bitmap)</td><td class="default">0</td><td class="range">0–127</td></tr>
+    <tr><td class="cv-num">555</td><td>Feedback enable (6 bits)</td><td class="default">0</td><td class="range">bit0=PD0 … bit5=PD6</td></tr>
+    <tr><td class="cv-num">556</td><td>PD3 → canal PB (0–6)</td><td class="default">0</td><td class="range">0–6</td></tr>
+    <tr><td class="cv-num">557</td><td>PD4 → canal PB (0–6)</td><td class="default">0</td><td class="range">0–6</td></tr>
+    <tr><td class="cv-num">558</td><td>PD5 → canal PB (0–6)</td><td class="default">0</td><td class="range">0–6</td></tr>
+    <tr><td class="cv-num">559</td><td>PD6 → canal PB (0–6)</td><td class="default">0</td><td class="range">0–6</td></tr>
+    <tr><td class="cv-num">567</td><td>PD0 → canal PB (0–6)</td><td class="default">0</td><td class="range">0–6</td></tr>
+    <tr><td class="cv-num">568</td><td>PD1 → canal PB (0–6)</td><td class="default">0</td><td class="range">0–6</td></tr>
+    <tr><td class="cv-num">560–566</td><td>Estrutura XYZ canal 0–6 (1 byte = LSB)</td><td class="default">300*</td><td class="range">0–999 (ex.: 321 = 3+2+1 LEDs)</td></tr>
+  </tbody>
+</table>
+<p class="range">* CV560–566: valor 16 bits (0–999). Default após reset: 300. Em Service Mode a leitura devolve 1 byte (LSB).</p>
+
+<div class="page-break"></div>
+
+<h2>2. Tabela detalhada de cada CV</h2>
+
+<table>
+  <caption>CVs base e LED</caption>
+  <thead>
+    <tr><th>CV</th><th>Nome</th><th>Default</th><th>Descrição e uso</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td class="cv-num">513</td>
+      <td>Endereço DCC</td>
+      <td class="default">1</td>
+      <td>Endereço do decoder em DCC (1–255). Comandos F1/F2 e Service Mode usam este endereço.</td>
+    </tr>
+    <tr>
+      <td class="cv-num">545</td>
+      <td>Companhia</td>
+      <td class="default">255 (0xFF)</td>
+      <td>0=FEPASA, 1=RUMO, 2=MRS, 3=CPEFS, 4=SPSF/Kodachrome. 255 = saídas simples (sem lookup ROA).</td>
+    </tr>
+    <tr>
+      <td class="cv-num">546</td>
+      <td>Modo LED</td>
+      <td class="default">0</td>
+      <td>0 = APA102, 1 = SK9822 (clock mais lento).</td>
+    </tr>
+    <tr>
+      <td class="cv-num">547</td>
+      <td>Brilho</td>
+      <td class="default">200</td>
+      <td>Brilho global dos LEDs (0–255).</td>
+    </tr>
+    <tr>
+      <td class="cv-num">548</td>
+      <td>Taxa pisca</td>
+      <td class="default">0</td>
+      <td>Unidade 10 ms para aspectos piscantes.</td>
+    </tr>
+    <tr>
+      <td class="cv-num">549</td>
+      <td>Fade</td>
+      <td class="default">0</td>
+      <td>0 = sem fade; 1–255 = velocidade do fade entre aspectos.</td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <caption>CVs layout e cascata</caption>
+  <thead>
+    <tr><th>CV</th><th>Nome</th><th>Default</th><th>Descrição e uso</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td class="cv-num">550</td>
+      <td>Tipo layout</td>
+      <td class="default">0</td>
+      <td>0=Linha dupla/crossover, 1=Estações, 2=Linha única/desvio, 3=Pátios, 4=Viradores, 5=reservado.</td>
+    </tr>
+    <tr>
+      <td class="cv-num">551</td>
+      <td>Submodo</td>
+      <td class="default">0</td>
+      <td>Depende do tipo de layout (CV550).</td>
+    </tr>
+    <tr>
+      <td class="cv-num">552</td>
+      <td>Grupo A</td>
+      <td class="default">0</td>
+      <td>Bitmap: bit 0 = canal 0, … bit 6 = canal 6. Canais no mesmo grupo seguem o mesmo aspecto (cascata). Em pátios (tipo 3) grupo A = entradas pátio.</td>
+    </tr>
+    <tr>
+      <td class="cv-num">553</td>
+      <td>Grupo B</td>
+      <td class="default">0</td>
+      <td>Idem para grupo B.</td>
+    </tr>
+    <tr>
+      <td class="cv-num">554</td>
+      <td>Grupo C</td>
+      <td class="default">0</td>
+      <td>Idem para grupo C (reservado).</td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <caption>CVs feedback (6 entradas PD0, PD1, PD3–PD6)</caption>
+  <thead>
+    <tr><th>CV</th><th>Nome</th><th>Default</th><th>Descrição e uso</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td class="cv-num">555</td>
+      <td>Feedback enable</td>
+      <td class="default">0</td>
+      <td>Bitmap 6 bits: bit0=PD0, bit1=PD1, bit2=PD3, bit3=PD4, bit4=PD5, bit5=PD6. 1 = esse PD ativo (contato seco para GND = ocupado → vermelho).</td>
+    </tr>
+    <tr>
+      <td class="cv-num">556</td>
+      <td>PD3 → PB</td>
+      <td class="default">0</td>
+      <td>Qual canal (0–6) o sensor PD3 controla.</td>
+    </tr>
+    <tr>
+      <td class="cv-num">557</td>
+      <td>PD4 → PB</td>
+      <td class="default">0</td>
+      <td>Qual canal o PD4 controla (0–6).</td>
+    </tr>
+    <tr>
+      <td class="cv-num">558</td>
+      <td>PD5 → PB</td>
+      <td class="default">0</td>
+      <td>Qual canal o PD5 controla (0–6).</td>
+    </tr>
+    <tr>
+      <td class="cv-num">559</td>
+      <td>PD6 → PB</td>
+      <td class="default">0</td>
+      <td>Qual canal o PD6 controla (0–6).</td>
+    </tr>
+    <tr>
+      <td class="cv-num">567</td>
+      <td>PD0 → PB</td>
+      <td class="default">0</td>
+      <td>Qual canal o PD0 controla (0–6).</td>
+    </tr>
+    <tr>
+      <td class="cv-num">568</td>
+      <td>PD1 → PB</td>
+      <td class="default">0</td>
+      <td>Qual canal o PD1 controla (0–6).</td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <caption>CVs estrutura XYZ (canal 0–6)</caption>
+  <thead>
+    <tr><th>CV</th><th>Canal</th><th>Default</th><th>Descrição</th></tr>
+  </thead>
+  <tbody>
+    <tr><td class="cv-num">560</td><td>0 (PB0)</td><td class="default">300</td><td>Estrutura XYZ: centenas = LEDs topo, dezenas = meio, unidades = base. Ex.: 321 = 3 topo + 2 meio + 1 base. 0–999. Service Mode: escrita/leitura em 1 byte (LSB).</td></tr>
+    <tr><td class="cv-num">561</td><td>1 (PB1)</td><td class="default">300</td><td>Idem canal 1.</td></tr>
+    <tr><td class="cv-num">562</td><td>2 (PB2)</td><td class="default">300</td><td>Idem canal 2.</td></tr>
+    <tr><td class="cv-num">563</td><td>3 (PB3)</td><td class="default">300</td><td>Idem canal 3.</td></tr>
+    <tr><td class="cv-num">564</td><td>4 (PB4)</td><td class="default">300</td><td>Idem canal 4.</td></tr>
+    <tr><td class="cv-num">565</td><td>5 (PB5)</td><td class="default">300</td><td>Idem canal 5.</td></tr>
+    <tr><td class="cv-num">566</td><td>6 (PB6)</td><td class="default">300</td><td>Idem canal 6.</td></tr>
+  </tbody>
+</table>
+
+<div class="page-break"></div>
+
+<h2>3. Sequência de teste em Service Mode</h2>
+<p>Use um programador DCC em <strong>Service Mode</strong> (pista de programação ou programador dedicado). O decoder deve estar na pista de programação; LED diagnóstico em PB0: 1 piscada = Verify OK, 3 piscadas = Write OK.</p>
+
+<h3>3.1 Ordem recomendada para gravar e verificar</h3>
+<ol>
+  <li><strong>CV513</strong> – Gravar endereço (ex.: 1). Verify com o mesmo valor.</li>
+  <li><strong>CV545</strong> – Gravar 0 (FEPASA) ou 255 (saídas simples). Verify.</li>
+  <li><strong>CV546</strong> – Gravar 0 (APA102) ou 1 (SK9822). Verify.</li>
+  <li><strong>CV547</strong> – Gravar 200 (brilho). Verify.</li>
+  <li><strong>CV548, CV549</strong> – Gravar 0. Verify.</li>
+  <li><strong>CV550</strong> – Gravar 0 (layout linha dupla). Verify.</li>
+  <li><strong>CV551</strong> – Gravar 0. Verify.</li>
+  <li><strong>CV552, CV553, CV554</strong> – Gravar 0 (sem cascata). Verify.</li>
+  <li><strong>CV555</strong> – Gravar 0 (feedback desligado). Verify.</li>
+  <li><strong>CV556–559, CV567–568</strong> – Gravar 0 (mapeamento PD→PB). Verify cada uma.</li>
+  <li><strong>CV560–566</strong> – Gravar valor desejado (ex.: 44 para LSB de 300, ou 255 para teste). Verify. Nota: valor completo 0–999 usa 2 bytes; em SM muitos programadores escrevem só 1 byte (LSB).</li>
+</ol>
+
+<h3>3.2 Tabela de verificação rápida (Service Mode)</h3>
+<p>Preencha após cada Verify/Write. Valor lido = valor que o programador indica após Verify.</p>
+<table>
+  <thead>
+    <tr><th>CV</th><th>Valor gravado</th><th>Valor lido (Verify)</th><th>OK?</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>513</td><td></td><td></td><td></td></tr>
+    <tr><td>545</td><td></td><td></td><td></td></tr>
+    <tr><td>546</td><td></td><td></td><td></td></tr>
+    <tr><td>547</td><td></td><td></td><td></td></tr>
+    <tr><td>548</td><td></td><td></td><td></td></tr>
+    <tr><td>549</td><td></td><td></td><td></td></tr>
+    <tr><td>550</td><td></td><td></td><td></td></tr>
+    <tr><td>551</td><td></td><td></td><td></td></tr>
+    <tr><td>552</td><td></td><td></td><td></td></tr>
+    <tr><td>553</td><td></td><td></td><td></td></tr>
+    <tr><td>554</td><td></td><td></td><td></td></tr>
+    <tr><td>555</td><td></td><td></td><td></td></tr>
+    <tr><td>556–559, 567–568</td><td></td><td></td><td></td></tr>
+    <tr><td>560–566</td><td></td><td></td><td></td></tr>
+  </tbody>
+</table>
+
+<div class="page-break"></div>
+
+<h2>4. Testes em Operate Mode (após gravar)</h2>
+<p>Coloque o decoder na pista principal (Operate). Use o mesmo endereço gravado em CV513.</p>
+
+<h3>4.1 Checklist por função</h3>
+<ul>
+  <li class="check"><strong>Endereço (CV513):</strong> Enviar comando para o endereço gravado; decoder deve responder (ex.: mudar aspectos com F1/F2).</li>
+  <li class="check"><strong>Companhia (CV545):</strong> 255 = saídas simples (F1/F2 liga/desliga). 0–4 = lookup FEPASA/etc. Testar F1=0 e F1=1 e verificar cores nos LEDs.</li>
+  <li class="check"><strong>Modo LED (CV546):</strong> 0 = APA102, 1 = SK9822. Trocar e ver se as cores continuam corretas (SK9822 pode exigir cabos mais curtos).</li>
+  <li class="check"><strong>Brilho (CV547):</strong> Gravar 50, 200, 255 e ver diferença de brilho nos LEDs.</li>
+  <li class="check"><strong>Layout (CV550):</strong> 0 = linha dupla, 3 = pátios. Alterar e testar F1/F2 para ver mudança de aspecto conforme ROA.</li>
+  <li class="check"><strong>Cascata (CV552):</strong> Colocar bitmap com 2 canais (ex.: bit0+bit1 = 3). Ambos devem mudar juntos com F1/F2.</li>
+  <li class="check"><strong>Feedback (CV555, 556–559, 567–568):</strong> Habilitar um bit em CV555 e mapear PD→canal em 556/567/etc. Ligar contato seco desse PD a GND: sinal deve ir a vermelho (ocupado).</li>
+  <li class="check"><strong>XYZ (CV560–566):</strong> Alterar um canal (ex.: 560 = 100 para 1 LED). Verificar que o número de LEDs acesos corresponde (1 topo).</li>
+</ul>
+
+<h3>4.2 Sequência mínima de teste Operate</h3>
+<ol>
+  <li>Endereço 1 (ou o que gravou). F1=0 → aspecto “desligado”; F1=1 → aspecto “ligado” (ex.: verde/amarelo conforme layout).</li>
+  <li>CV545=255 (saídas simples): F1 alterna entre dois estados visíveis.</li>
+  <li>CV545=0 (FEPASA): F1/F2 mudam aspectos conforme ROA (ex.: vermelho, amarelo, verde).</li>
+  <li>CV547=100 e depois 250: brilho deve aumentar.</li>
+  <li>CV550=3 (pátios): F1=1 → A12 (entrada pátio), F1=0 → A13 (pátio fechado).</li>
+  <li>CV555=1, CV567=0: feedback PD0 ativo no canal 0. Ligar PD0 a GND: canal 0 deve ir a vermelho.</li>
+</ol>
+
+<h2>5. Resumo tipo “máquina”</h2>
+<div class="box">
+  <strong>Ligar / usar</strong><br>
+  • Alimentar DCC na pista. Decoder usa CV513 como endereço.<br>
+  • F1 (e F2 conforme layout) controla aspectos. Com CV545=255 é modo simples (on/off).<br>
+  • 6 entradas de feedback (PD0, PD1, PD3–PD6): contato seco para GND = ocupado → vermelho no canal mapeado.
+</div>
+<div class="box">
+  <strong>Programar (Service Mode)</strong><br>
+  • Colocar decoder na pista de programação. Gravar/Verify CVs 513, 545–566, 567–568.<br>
+  • LED diagnóstico em PB0: 1 piscada = Verify OK, 3 piscadas = Write OK.
+</div>
+<div class="box">
+  <strong>Defaults de fábrica</strong><br>
+  • CV513=1, CV545=255, CV546=0, CV547=200, CV548=0, CV549=0, CV550–554=0, CV555–559=0, CV567=0, CV568=0, CV560–566 carregados como 300 se inválidos.
+</div>
+
+<p class="footnote">Documento para CityFX V2 firmware V3.4.0 (6 PDs: PD0, PD1, PD3–PD6; CV567, CV568; EEPROM 32 bytes). ASPAFER – Uso com DCC e sinais luminosos FEPASA/ROA.</p>
+
+</body>
+</html>
